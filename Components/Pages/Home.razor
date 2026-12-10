@@ -1,4 +1,7 @@
 @page "/"
+@using System.Globalization
+@using System.Text.Json
+@inject MiqaiDashboard.Services.SupabaseDashboardService DashboardService
 
 <PageTitle>Agora · MIQAI</PageTitle>
 
@@ -11,116 +14,246 @@
         </div>
         <div class="environment-select">
             <span class="select-icon">⌂</span>
-            <span><small>AMBIENTE SELECIONADO</small><strong>Unidade demonstrativa <span>⌄</span></strong></span>
+            <span>
+                <small>DISPOSITIVO — AMBIENTE</small>
+                <select aria-label="Selecionar dispositivo e ambiente" value="@SelectedDeviceId" @onchange="OnDeviceChanged" disabled="@(!Devices.Any())">
+                    @foreach (var device in Devices)
+                    {
+                        <option value="@device.DeviceId">MIQAI-@device.DeviceId — @device.EnvironmentName</option>
+                    }
+                </select>
+            </span>
         </div>
     </section>
 
-    <div class="demo-notice">
-        <span class="notice-icon">ⓘ</span>
-        <span><strong>Prévia de interface.</strong> Informações e valores ilustrativos — não representam medições reais nem uma avaliação do CORE QAI.</span>
-        <span class="notice-tag">DADOS FICTÍCIOS</span>
-    </div>
+    @if (IsLoading)
+    {
+        <div class="demo-notice"><span class="notice-icon">…</span><span>Consultando dispositivos e leituras reais do MIQAI.</span></div>
+    }
+    else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span><strong>Dados indisponíveis.</strong> @ErrorMessage</span></div>
+    }
+    else if (SelectedDevice is not null && CurrentReading is not null)
+    {
+        <div class="demo-notice">
+            <span class="notice-icon">●</span>
+            <span><strong>Dados reais do dispositivo.</strong> Ambiente: @SelectedDevice.EnvironmentName · Cliente: @SelectedDevice.ClientName · ID: @SelectedDevice.DeviceId</span>
+            <span class="notice-tag">@SelectedDevice.Status</span>
+        </div>
 
-    <section class="overview-grid">
-        <article class="card status-card">
-            <div class="card-topline">
-                <span class="section-kicker">AGORA <span class="live-indicator"></span></span>
-                <span class="soft-label">EXEMPLO DE APRESENTAÇÃO</span>
-            </div>
-            <div class="status-main">
-                <div class="status-symbol"><span>!</span></div>
-                <div>
-                    <div class="status-overline">CONDIÇÃO ILUSTRATIVA</div>
-                    <h2>Atenção preventiva</h2>
-                    <p>Há um ponto no ambiente que merece acompanhamento.</p>
+        <section class="overview-grid">
+            <article class="card status-card">
+                <div class="card-topline">
+                    <span class="section-kicker">AGORA <span class="live-indicator"></span></span>
+                    <span class="soft-label">PUBLIC RESPONSE · V@(ResponseText("version") ?? "—")</span>
                 </div>
+                <div class="status-main">
+                    <div class="status-symbol"><span>◎</span></div>
+                    <div>
+                        <div class="status-overline">@Display(ResponseText("status"), "STATUS NÃO INFORMADO")</div>
+                        <h2>@Display(ResponseText("diagnosis", "title"), Display(ResponseText("diagnosis"), "Diagnóstico indisponível"))</h2>
+                        <p>@Display(ResponseText("message"), "A Public Response não forneceu uma mensagem para esta leitura.")</p>
+                    </div>
+                </div>
+                <div class="status-divider"></div>
+                <div class="status-foot">
+                    <div><span class="mini-label">ÚLTIMA RECEPÇÃO</span><strong>@FormatDate(CurrentReading.ReceivedAt)</strong></div>
+                    <span class="factor-chip">@Display(CurrentReading.TimeStatus, "HORÁRIO —")</span>
+                </div>
+            </article>
+
+            <article class="card insight-card" id="cenario">
+                <div class="card-topline"><span class="section-kicker">CENÁRIO</span><span class="card-symbol">⌁</span></div>
+                <h3>@Display(ResponseText("scenario", "title"), "Cenário ambiental")</h3>
+                <p class="insight-copy">@Display(ResponseText("scenario", "description"), Display(ResponseText("scenario"), "A Public Response não forneceu descrição do cenário."))</p>
+                <div class="insight-bottom">
+                    <span>@Display(ResponseText("relationship"), "Relação entre parâmetros não informada.")</span>
+                </div>
+            </article>
+        </section>
+
+        <section class="metrics-section">
+            <div class="section-heading">
+                <div><div class="eyebrow">LEITURAS DO AMBIENTE</div><h2>Indicadores ambientais</h2></div>
+                <span class="section-caption">LEITURA RECEBIDA · @FormatDate(CurrentReading.MeasuredAt ?? CurrentReading.ReceivedAt)</span>
             </div>
-            <div class="status-divider"></div>
-            <div class="status-foot">
-                <div><span class="mini-label">PRINCIPAL FATOR DO EXEMPLO</span><strong>Material particulado</strong></div>
-                <span class="factor-chip">PM2.5</span>
+            <div class="metrics-grid">
+                @Metric("Temperatura", CurrentReading.Temperature, "°C")
+                @Metric("Umidade", CurrentReading.Humidity, "%")
+                @Metric("CO₂", CurrentReading.Co2, "ppm")
+                @Metric("CO", CurrentReading.Co, "ppm")
+                @Metric("PM1.0", CurrentReading.Pm1_0, "µg/m³")
+                @Metric("PM2.5", CurrentReading.Pm25, "µg/m³")
+                @Metric("PM4.0", CurrentReading.Pm4_0, "µg/m³")
+                @Metric("PM10", CurrentReading.Pm10, "µg/m³")
+                @Metric("VOC Index", CurrentReading.VocIndex, "índice")
+                @Metric("NOx Index", CurrentReading.NoxIndex, "índice")
+                @Metric("Ponto de orvalho", CurrentReading.DewPoint, "°C")
+                @Metric("Sinal", CurrentReading.SignalStrength, "dBm")
             </div>
-        </article>
+        </section>
 
-        <article class="card insight-card" id="cenario">
-            <div class="card-topline">
-                <span class="section-kicker">CENÁRIO</span>
-                <span class="card-symbol">⌁</span>
+        <section class="lower-grid">
+            <article class="card action-card" id="acao">
+                <div class="card-topline"><span class="section-kicker">AÇÃO</span><span class="action-icon">↗</span></div>
+                <h3>@Display(ResponseText("action", "title"), "Ação recomendada")</h3>
+                <p>@Display(ResponseText("action", "description"), Display(ResponseText("action"), "A Public Response não forneceu uma ação textual."))</p>
+                <div class="action-list">
+                    @foreach (var item in ResponseArray("action"))
+                    {
+                        <div><span>•</span> @item</div>
+                    }
+                </div>
+                <div class="card-disclaimer">@Display(ResponseText("followUp"), "Acompanhamento não informado.")</div>
+            </article>
+
+            <article class="card impact-card" id="impactos">
+                <div class="card-topline"><span class="section-kicker">IMPACTOS</span><span class="impact-icon">✳</span></div>
+                <h3>Impactos considerados</h3>
+                <p>@Display(ResponseText("impacts", "description"), Display(ResponseText("impacts"), "A Public Response não forneceu descrição dos impactos."))</p>
+                <div class="impact-note"><span>✳</span><span>Conteúdo apresentado conforme a Public Response do CORE QAI.</span></div>
+            </article>
+        </section>
+
+        <section class="foundation-strip" id="fundamento">
+            <div class="foundation-mark">◎</div>
+            <div>
+                <span class="section-kicker">FUNDAMENTO</span>
+                <strong>Evidências, hipóteses e referências</strong>
+                <p>@Display(ResponseText("evidence"), "Evidências não informadas.")</p>
+                <p>@Display(ResponseText("hypotheses"), "Hipóteses não informadas.")</p>
+                <p>@Display(ResponseText("references"), "Referências não informadas.")</p>
             </div>
-            <h3>O que está acontecendo?</h3>
-            <p class="insight-copy">A concentração ilustrativa de partículas finas está acima do patamar de referência adotado neste exemplo.</p>
-            <div class="insight-bottom">
-                <div class="insight-graphic" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                <span>Leitura de cenário</span>
-            </div>
-        </article>
-    </section>
+            <span class="foundation-arrow">↗</span>
+        </section>
 
-    <section class="metrics-section">
-        <div class="section-heading">
-            <div><div class="eyebrow">LEITURAS DO AMBIENTE</div><h2>Indicadores ambientais</h2></div>
-            <span class="section-caption">VALORES FICTÍCIOS · APENAS VISUAIS</span>
-        </div>
-        <div class="metrics-grid">
-            <article class="metric-card">
-                <div class="metric-head"><span class="metric-icon temp">°</span><span class="metric-name">Temperatura</span><span class="metric-state neutral">●</span></div>
-                <div class="metric-value">26,4<span>°C</span></div>
-                <div class="metric-foot"><span>Condição térmica</span><span class="metric-line"><i style="width:64%"></i></span></div>
-            </article>
-            <article class="metric-card">
-                <div class="metric-head"><span class="metric-icon humidity">≈</span><span class="metric-name">Umidade</span><span class="metric-state good">●</span></div>
-                <div class="metric-value">58<span>%</span></div>
-                <div class="metric-foot"><span>Umidade relativa</span><span class="metric-line"><i style="width:58%"></i></span></div>
-            </article>
-            <article class="metric-card">
-                <div class="metric-head"><span class="metric-icon co2">CO₂</span><span class="metric-name">Dióxido de carbono</span><span class="metric-state neutral">●</span></div>
-                <div class="metric-value">842<span>ppm</span></div>
-                <div class="metric-foot"><span>Ar interior</span><span class="metric-line"><i style="width:48%"></i></span></div>
-            </article>
-            <article class="metric-card metric-attention">
-                <div class="metric-head"><span class="metric-icon pm">✣</span><span class="metric-name">Partículas finas</span><span class="metric-state warning">●</span></div>
-                <div class="metric-value">12,4<span>µg/m³</span></div>
-                <div class="metric-foot"><span>PM2.5 · exemplo</span><span class="metric-line"><i style="width:76%"></i></span></div>
-            </article>
-            <article class="metric-card">
-                <div class="metric-head"><span class="metric-icon pm">✣</span><span class="metric-name">Partículas inaláveis</span><span class="metric-state neutral">●</span></div>
-                <div class="metric-value">18,2<span>µg/m³</span></div>
-                <div class="metric-foot"><span>PM10 · exemplo</span><span class="metric-line"><i style="width:42%"></i></span></div>
-            </article>
-            <article class="metric-card">
-                <div class="metric-head"><span class="metric-icon voc">V</span><span class="metric-name">Compostos voláteis</span><span class="metric-state neutral">●</span></div>
-                <div class="metric-value">110<span>índice</span></div>
-                <div class="metric-foot"><span>TVOC · índice ilustrativo</span><span class="metric-line"><i style="width:36%"></i></span></div>
-            </article>
-        </div>
-    </section>
-
-    <section class="lower-grid">
-        <article class="card action-card" id="acao">
-            <div class="card-topline"><span class="section-kicker">AÇÃO</span><span class="action-icon">↗</span></div>
-            <h3>O que pode ser feito?</h3>
-            <p>Verifique as possíveis fontes de partículas e avalie as condições de ventilação do ambiente.</p>
-            <div class="action-list">
-                <div><span>01</span> Verificar fontes de partículas próximas</div>
-                <div><span>02</span> Avaliar a renovação do ar</div>
-                <div><span>03</span> Acompanhar a evolução das leituras</div>
-            </div>
-            <div class="card-disclaimer">Sugestões ilustrativas para demonstrar a área de ação.</div>
-        </article>
-
-        <article class="card impact-card" id="impactos">
-            <div class="card-topline"><span class="section-kicker">IMPACTOS</span><span class="impact-icon">✳</span></div>
-            <h3>Por que isso importa?</h3>
-            <p>Partículas finas podem penetrar profundamente no sistema respiratório. A interpretação depende da concentração, duração da exposição e contexto do ambiente.</p>
-            <div class="impact-note"><span>✳</span><span>O MIQAI organiza evidências para apoiar decisões — não substitui avaliação profissional.</span></div>
-        </article>
-    </section>
-
-    <section class="foundation-strip" id="fundamento">
-        <div class="foundation-mark">◎</div>
-        <div><span class="section-kicker">FUNDAMENTO</span><strong>Informação com contexto e rastreabilidade.</strong><p>Na versão integrada, esta área apresentará evidências, hipóteses, referências e a origem de cada informação da Public Response.</p></div>
-        <span class="foundation-arrow">↗</span>
-    </section>
-
-    <footer class="page-footer"><span>MIQAI · INTELIGÊNCIA AMBIENTAL</span><span>PRÉVIA VISUAL · SEM CONEXÃO COM SENSORES</span></footer>
+        <footer class="page-footer"><span>MIQAI · INTELIGÊNCIA AMBIENTAL</span><span>DISPOSITIVO @SelectedDevice.DeviceId · @SelectedDevice.Domain</span></footer>
+    }
+    else if (SelectedDevice is not null)
+    {
+        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span><strong>Nenhuma leitura encontrada.</strong> Não há telemetria disponível para este dispositivo.</span></div>
+    }
+    else
+    {
+        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span>Nenhum dispositivo foi autorizado para exibição pública.</span></div>
+    }
 </div>
+
+@code {
+    private IReadOnlyList<MiqaiDashboard.Services.DashboardDevice> Devices = [];
+    private MiqaiDashboard.Services.DashboardDevice? SelectedDevice;
+    private MiqaiDashboard.Services.DashboardReading? CurrentReading;
+    private string SelectedDeviceId = "";
+    private bool IsLoading = true;
+    private string? ErrorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDevicesAsync();
+    }
+
+    private async Task LoadDevicesAsync()
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+        try
+        {
+            Devices = await DashboardService.GetDevicesAsync(CancellationToken.None);
+            if (Devices.Count > 0)
+            {
+                SelectedDeviceId = Devices[0].DeviceId.ToString(CultureInfo.InvariantCulture);
+                await LoadSelectedDeviceAsync();
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or JsonException)
+        {
+            ErrorMessage = ex is InvalidOperationException
+                ? "A conexão com a fonte de dados ainda não foi configurada no servidor."
+                : "Não foi possível obter os dados do Supabase. Tente novamente mais tarde.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task OnDeviceChanged(ChangeEventArgs args)
+    {
+        SelectedDeviceId = args.Value?.ToString() ?? "";
+        await LoadSelectedDeviceAsync();
+    }
+
+    private async Task LoadSelectedDeviceAsync()
+    {
+        CurrentReading = null;
+        SelectedDevice = Devices.FirstOrDefault(d => d.DeviceId.ToString(CultureInfo.InvariantCulture) == SelectedDeviceId);
+        if (SelectedDevice is null) return;
+
+        IsLoading = true;
+        ErrorMessage = null;
+        try
+        {
+            CurrentReading = await DashboardService.GetLatestReadingAsync(SelectedDevice.DeviceId, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or JsonException or KeyNotFoundException)
+        {
+            ErrorMessage = "Não foi possível carregar a leitura deste dispositivo.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private RenderFragment Metric(string label, double? value, string unit) => builder =>
+    {
+        builder.OpenElement(0, "article");
+        builder.AddAttribute(1, "class", "metric-card");
+        builder.OpenElement(2, "div");
+        builder.AddAttribute(3, "class", "metric-head");
+        builder.OpenElement(4, "span");
+        builder.AddAttribute(5, "class", "metric-name");
+        builder.AddContent(6, label);
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.OpenElement(7, "div");
+        builder.AddAttribute(8, "class", "metric-value");
+        builder.AddContent(9, value.HasValue ? value.Value.ToString("0.##", CultureInfo.GetCultureInfo("pt-BR")) : "—");
+        builder.OpenElement(10, "span");
+        builder.AddContent(11, value.HasValue ? unit : "indisponível");
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
+    };
+
+    private string? ResponseText(params string[] path)
+    {
+        if (CurrentReading?.PublicResponse is not JsonElement root || root.ValueKind != JsonValueKind.Object) return null;
+        var current = root;
+        foreach (var part in path)
+        {
+            if (current.ValueKind != JsonValueKind.Object || !current.TryGetProperty(part, out current)) return null;
+        }
+        return Flatten(current);
+    }
+
+    private IEnumerable<string> ResponseArray(string property)
+    {
+        if (CurrentReading?.PublicResponse is not JsonElement root || root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.Array) return [];
+        return value.EnumerateArray().Select(Flatten).Where(x => !string.IsNullOrWhiteSpace(x));
+    }
+
+    private static string? Flatten(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.String => value.GetString(),
+        JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => value.ToString(),
+        JsonValueKind.Array => string.Join(" · ", value.EnumerateArray().Select(Flatten).Where(x => !string.IsNullOrWhiteSpace(x))),
+        JsonValueKind.Object => string.Join(" · ", value.EnumerateObject().Select(p => $"{p.Name}: {Flatten(p.Value)}")),
+        _ => null
+    };
+
+    private static string Display(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value;
+    private static string FormatDate(DateTimeOffset? value) => value?.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.GetCultureInfo("pt-BR")) ?? "Não informado";
+}
