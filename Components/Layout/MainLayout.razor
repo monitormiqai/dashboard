@@ -1,9 +1,41 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-@Body
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="/" aria-label="MIQAI início">
+            <span class="brand-mark"><span></span><span></span><span></span></span>
+            <span class="brand-name">MIQAI<small>INTELIGÊNCIA AMBIENTAL</small></span>
+        </a>
+
+        <div class="workspace-label">MONITORAMENTO</div>
+        <nav class="side-nav" aria-label="Navegação principal">
+            <a class="nav-link active" href="#agora"><span class="nav-icon">◉</span><span>Agora</span><span class="nav-current"></span></a>
+            <a class="nav-link" href="#cenario"><span class="nav-icon">◌</span><span>Cenário</span></a>
+            <a class="nav-link" href="#impactos"><span class="nav-icon">⌁</span><span>Impactos</span></a>
+            <a class="nav-link" href="#acao"><span class="nav-icon">↗</span><span>Ação</span></a>
+            <a class="nav-link" href="#fundamento"><span class="nav-icon">◎</span><span>Fundamento</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status"><span class="status-dot"></span><span>Interface de demonstração</span></div>
+            <div class="sidebar-version">MIQAI · DASHBOARD V1</div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="breadcrumb"><span>MIQAI</span><span class="crumb-separator">/</span><strong>Visão geral</strong></div>
+            <div class="topbar-right">
+                <div class="demo-pill"><span></span> AMBIENTE DEMONSTRATIVO</div>
+                <button class="avatar-button" aria-label="Perfil">M</button>
+            </div>
+        </header>
+        @Body
+    </main>
+</div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    Ocorreu um erro inesperado.
+    <a href="." class="reload">Recarregar</a>
+    <span class="dismiss">✕</span>
 </div>
