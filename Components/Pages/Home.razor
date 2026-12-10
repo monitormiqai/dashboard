@@ -1,7 +1,126 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Agora · MIQAI</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="dashboard-content" id="agora">
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> MONITORAMENTO AMBIENTAL</div>
+            <h1>O ar do seu ambiente,<br /><span>em perspectiva.</span></h1>
+            <p class="page-subtitle">Uma leitura clara das condições ambientais e do que merece sua atenção.</p>
+        </div>
+        <div class="environment-select">
+            <span class="select-icon">⌂</span>
+            <span><small>AMBIENTE SELECIONADO</small><strong>Unidade demonstrativa <span>⌄</span></strong></span>
+        </div>
+    </section>
 
-Welcome to your new app.
+    <div class="demo-notice">
+        <span class="notice-icon">ⓘ</span>
+        <span><strong>Prévia de interface.</strong> Informações e valores ilustrativos — não representam medições reais nem uma avaliação do CORE QAI.</span>
+        <span class="notice-tag">DADOS FICTÍCIOS</span>
+    </div>
+
+    <section class="overview-grid">
+        <article class="card status-card">
+            <div class="card-topline">
+                <span class="section-kicker">AGORA <span class="live-indicator"></span></span>
+                <span class="soft-label">EXEMPLO DE APRESENTAÇÃO</span>
+            </div>
+            <div class="status-main">
+                <div class="status-symbol"><span>!</span></div>
+                <div>
+                    <div class="status-overline">CONDIÇÃO ILUSTRATIVA</div>
+                    <h2>Atenção preventiva</h2>
+                    <p>Há um ponto no ambiente que merece acompanhamento.</p>
+                </div>
+            </div>
+            <div class="status-divider"></div>
+            <div class="status-foot">
+                <div><span class="mini-label">PRINCIPAL FATOR DO EXEMPLO</span><strong>Material particulado</strong></div>
+                <span class="factor-chip">PM2.5</span>
+            </div>
+        </article>
+
+        <article class="card insight-card" id="cenario">
+            <div class="card-topline">
+                <span class="section-kicker">CENÁRIO</span>
+                <span class="card-symbol">⌁</span>
+            </div>
+            <h3>O que está acontecendo?</h3>
+            <p class="insight-copy">A concentração ilustrativa de partículas finas está acima do patamar de referência adotado neste exemplo.</p>
+            <div class="insight-bottom">
+                <div class="insight-graphic" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <span>Leitura de cenário</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="metrics-section">
+        <div class="section-heading">
+            <div><div class="eyebrow">LEITURAS DO AMBIENTE</div><h2>Indicadores ambientais</h2></div>
+            <span class="section-caption">VALORES FICTÍCIOS · APENAS VISUAIS</span>
+        </div>
+        <div class="metrics-grid">
+            <article class="metric-card">
+                <div class="metric-head"><span class="metric-icon temp">°</span><span class="metric-name">Temperatura</span><span class="metric-state neutral">●</span></div>
+                <div class="metric-value">26,4<span>°C</span></div>
+                <div class="metric-foot"><span>Condição térmica</span><span class="metric-line"><i style="width:64%"></i></span></div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-head"><span class="metric-icon humidity">≈</span><span class="metric-name">Umidade</span><span class="metric-state good">●</span></div>
+                <div class="metric-value">58<span>%</span></div>
+                <div class="metric-foot"><span>Umidade relativa</span><span class="metric-line"><i style="width:58%"></i></span></div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-head"><span class="metric-icon co2">CO₂</span><span class="metric-name">Dióxido de carbono</span><span class="metric-state neutral">●</span></div>
+                <div class="metric-value">842<span>ppm</span></div>
+                <div class="metric-foot"><span>Ar interior</span><span class="metric-line"><i style="width:48%"></i></span></div>
+            </article>
+            <article class="metric-card metric-attention">
+                <div class="metric-head"><span class="metric-icon pm">✣</span><span class="metric-name">Partículas finas</span><span class="metric-state warning">●</span></div>
+                <div class="metric-value">12,4<span>µg/m³</span></div>
+                <div class="metric-foot"><span>PM2.5 · exemplo</span><span class="metric-line"><i style="width:76%"></i></span></div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-head"><span class="metric-icon pm">✣</span><span class="metric-name">Partículas inaláveis</span><span class="metric-state neutral">●</span></div>
+                <div class="metric-value">18,2<span>µg/m³</span></div>
+                <div class="metric-foot"><span>PM10 · exemplo</span><span class="metric-line"><i style="width:42%"></i></span></div>
+            </article>
+            <article class="metric-card">
+                <div class="metric-head"><span class="metric-icon voc">V</span><span class="metric-name">Compostos voláteis</span><span class="metric-state neutral">●</span></div>
+                <div class="metric-value">110<span>índice</span></div>
+                <div class="metric-foot"><span>TVOC · índice ilustrativo</span><span class="metric-line"><i style="width:36%"></i></span></div>
+            </article>
+        </div>
+    </section>
+
+    <section class="lower-grid">
+        <article class="card action-card" id="acao">
+            <div class="card-topline"><span class="section-kicker">AÇÃO</span><span class="action-icon">↗</span></div>
+            <h3>O que pode ser feito?</h3>
+            <p>Verifique as possíveis fontes de partículas e avalie as condições de ventilação do ambiente.</p>
+            <div class="action-list">
+                <div><span>01</span> Verificar fontes de partículas próximas</div>
+                <div><span>02</span> Avaliar a renovação do ar</div>
+                <div><span>03</span> Acompanhar a evolução das leituras</div>
+            </div>
+            <div class="card-disclaimer">Sugestões ilustrativas para demonstrar a área de ação.</div>
+        </article>
+
+        <article class="card impact-card" id="impactos">
+            <div class="card-topline"><span class="section-kicker">IMPACTOS</span><span class="impact-icon">✳</span></div>
+            <h3>Por que isso importa?</h3>
+            <p>Partículas finas podem penetrar profundamente no sistema respiratório. A interpretação depende da concentração, duração da exposição e contexto do ambiente.</p>
+            <div class="impact-note"><span>✳</span><span>O MIQAI organiza evidências para apoiar decisões — não substitui avaliação profissional.</span></div>
+        </article>
+    </section>
+
+    <section class="foundation-strip" id="fundamento">
+        <div class="foundation-mark">◎</div>
+        <div><span class="section-kicker">FUNDAMENTO</span><strong>Informação com contexto e rastreabilidade.</strong><p>Na versão integrada, esta área apresentará evidências, hipóteses, referências e a origem de cada informação da Public Response.</p></div>
+        <span class="foundation-arrow">↗</span>
+    </section>
+
+    <footer class="page-footer"><span>MIQAI · INTELIGÊNCIA AMBIENTAL</span><span>PRÉVIA VISUAL · SEM CONEXÃO COM SENSORES</span></footer>
+</div>
