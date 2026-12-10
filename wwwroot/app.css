@@ -165,3 +165,74 @@ body { background: #f2f6f8; }
   .card,.metric-card { transition: none; }
   .card:hover,.metric-card:hover { transform: none; }
 }
+
+
+/* MIQAI visual refinement 02 · desktop canvas and visual continuity */
+.dashboard-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(28px, 2.8vw, 48px) clamp(24px, 3vw, 52px) 34px;
+}
+.page-heading {
+  align-items: center;
+  margin-bottom: 30px;
+}
+.overview-grid {
+  grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
+  gap: 20px;
+}
+.status-card,.insight-card {
+  min-height: 258px;
+}
+.metrics-section { margin-top: 42px; }
+.metrics-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+.metric-card {
+  min-height: 158px;
+  padding: 20px 21px 17px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: var(--metric-accent-width, 36%);
+  background: #82b99a;
+  opacity: .72;
+}
+.metric-attention:after { background: #d4a34f; }
+.metric-value {
+  font-size: clamp(29px,2.1vw,36px);
+  margin: 17px 0 12px;
+}
+.lower-grid {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 20px;
+  margin-top: 22px;
+}
+.action-card,.impact-card { min-height: 250px; }
+.foundation-strip {
+  margin-top: 22px;
+  border-left: 4px solid #68a985;
+}
+@media(min-width:1500px) {
+  .dashboard-content { padding-left: 48px; padding-right: 48px; }
+  .overview-grid { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); }
+  .metrics-grid { gap: 18px; }
+}
+@media(max-width:1100px) {
+  .dashboard-content { padding: 30px 24px 26px; }
+}
+@media(max-width:760px) {
+  .dashboard-content { padding: 28px 17px 22px; }
+  .overview-grid,.lower-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric-card { min-height: 132px; padding: 14px 12px; }
+  .metric-value { font-size: 25px; margin: 14px 0 10px; }
+}
