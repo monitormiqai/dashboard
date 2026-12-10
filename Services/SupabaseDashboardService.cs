@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace MiqaiDashboard.Services;
@@ -10,15 +9,14 @@ public sealed class SupabaseDashboardService(HttpClient http, IConfiguration con
 {
     private readonly string _baseUrl = configuration["Supabase:Url"]?.TrimEnd('/') ?? "";
     private readonly string _secretKey = configuration["Supabase:SecretKey"] ?? "";
-    private readonly HashSet<long> _allowedDeviceIds = (configuration["Dashboard:AllowedDeviceIds"] ?? "")
-        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    private readonly HashSet<long> _allowedDeviceIds = (configuration.GetSection("Dashboard:AllowedDeviceIds").Get<string[]>() ?? [])
         .Select(x => long.TryParse(x, out var id) ? id : -1)
-        .Where(x => x > 0)
+        .Where(id => id > 0)
         .ToHashSet();
 
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
-    public bool IsConfigured => Uri.TryCreate(_baseUrl, UriKind.Absolute, out _) && !string.IsNullOrWhiteSpace(_secretKey);
+    public bool IsConfigured => Uri.TryCreate(_baseUrl, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttps || uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp)
+        && !string.IsNullOrWhiteSpace(_secretKey);
 
     public async Task<IReadOnlyList<DashboardDevice>> GetDevicesAsync(CancellationToken cancellationToken)
     {
@@ -38,14 +36,14 @@ public sealed class SupabaseDashboardService(HttpClient http, IConfiguration con
         foreach (var item in document.RootElement.EnumerateArray())
         {
             var id = item.GetProperty("device_id").GetInt64();
-            var environmentId = item.GetProperty("environment_id").GetString() ?? "";
-            var status = item.TryGetProperty("status", out var statusValue) ? statusValue.GetString() ?? "UNKNOWN" : "UNKNOWN";
+            var environmentId = ReadString(item, "environment_id") ?? "";
+            var status = ReadString(item, "status") ?? "UNKNOWN";
             var environment = item.TryGetProperty("environments", out var env) && env.ValueKind == JsonValueKind.Object ? env : default;
-            var environmentName = environment.ValueKind == JsonValueKind.Object && environment.TryGetProperty("name", out var name) ? name.GetString() ?? "Ambiente" : "Ambiente";
-            var domain = environment.ValueKind == JsonValueKind.Object && environment.TryGetProperty("domain", out var domainValue) ? domainValue.GetString() ?? "" : "";
+            var environmentName = environment.ValueKind == JsonValueKind.Object ? ReadString(environment, "name") ?? "Ambiente" : "Ambiente";
+            var domain = environment.ValueKind == JsonValueKind.Object ? ReadString(environment, "domain") ?? "" : "";
             var clientName = "Cliente";
-            if (environment.ValueKind == JsonValueKind.Object && environment.TryGetProperty("clients", out var client) && client.ValueKind == JsonValueKind.Object && client.TryGetProperty("name", out var cn))
-                clientName = cn.GetString() ?? clientName;
+            if (environment.ValueKind == JsonValueKind.Object && environment.TryGetProperty("clients", out var client) && client.ValueKind == JsonValueKind.Object)
+                clientName = ReadString(client, "name") ?? clientName;
             result.Add(new DashboardDevice(id, environmentId, environmentName, domain, clientName, status));
         }
         return result;
@@ -65,27 +63,14 @@ public sealed class SupabaseDashboardService(HttpClient http, IConfiguration con
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
         response.EnsureSuccessStatusCode();
         using var document = JsonDocument.Parse(json);
-        var rows = document.RootElement;
-        if (rows.GetArrayLength() == 0) return null;
-        var row = rows[0];
+        if (document.RootElement.GetArrayLength() == 0) return null;
+        var row = document.RootElement[0];
         return new DashboardReading(
-            ReadString(row, "reading_id"),
-            deviceId,
-            ReadDate(row, "measured_at"),
-            ReadDate(row, "received_at"),
-            ReadString(row, "time_status"),
-            ReadNumber(row, "temperature"),
-            ReadNumber(row, "humidity"),
-            ReadNumber(row, "co2"),
-            ReadNumber(row, "co"),
-            ReadNumber(row, "pm1_0"),
-            ReadNumber(row, "pm25"),
-            ReadNumber(row, "pm4_0"),
-            ReadNumber(row, "pm10"),
-            ReadNumber(row, "voc_index"),
-            ReadNumber(row, "nox_index"),
-            ReadNumber(row, "dew_point"),
-            ReadNumber(row, "signal_strength"),
+            ReadString(row, "reading_id"), deviceId, ReadDate(row, "measured_at"), ReadDate(row, "received_at"),
+            ReadString(row, "time_status"), ReadNumber(row, "temperature"), ReadNumber(row, "humidity"),
+            ReadNumber(row, "co2"), ReadNumber(row, "co"), ReadNumber(row, "pm1_0"), ReadNumber(row, "pm25"),
+            ReadNumber(row, "pm4_0"), ReadNumber(row, "pm10"), ReadNumber(row, "voc_index"), ReadNumber(row, "nox_index"),
+            ReadNumber(row, "dew_point"), ReadNumber(row, "signal_strength"),
             row.TryGetProperty("parameter_status", out var ps) ? ps.Clone() : null,
             row.TryGetProperty("public_response", out var pr) ? pr.Clone() : null);
     }
