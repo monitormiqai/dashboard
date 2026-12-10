@@ -11,3 +11,157 @@
 @media(max-width:1100px){.sidebar{width:215px}.main-area{margin-left:215px}.dashboard-content{padding:34px 28px}.topbar{padding:0 28px}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.sidebar{width:100%;height:66px;inset:auto 0 0;padding:6px 9px;background:#10283b}.brand,.workspace-label,.sidebar-bottom{display:none}.side-nav{height:100%;display:flex;justify-content:space-around;gap:2px}.nav-link{height:52px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:3px 1px;font-size:8px;border-radius:7px}.nav-icon{font-size:17px}.nav-current{display:none}.nav-link.active{box-shadow:inset 0 2px #58c38f}.main-area{margin-left:0;padding-bottom:66px}.topbar{height:57px;padding:0 18px}.demo-pill{font-size:7px;padding:7px 8px}.topbar-right{gap:9px}.dashboard-content{padding:27px 17px 22px}.page-heading{align-items:flex-start;flex-direction:column;margin-bottom:19px}.page-heading h1{font-size:34px}.environment-select{width:100%}.demo-notice{align-items:flex-start;font-size:9px;line-height:1.5}.notice-tag{display:none}.overview-grid,.lower-grid{grid-template-columns:1fr}.status-card,.insight-card{min-height:unset}.metrics-section{margin-top:27px}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{padding:13px 11px;min-height:120px}.metric-name{font-size:9px}.metric-value{font-size:23px}.metric-value span{font-size:9px}.section-caption{font-size:7px}.section-heading h2{font-size:17px}.action-card,.impact-card{min-height:unset}.foundation-strip{align-items:flex-start}.foundation-arrow{display:none}.page-footer{font-size:7px;gap:12px;line-height:1.5}.page-footer span:last-child{text-align:right}}
 @media(max-width:380px){.metrics-grid{grid-template-columns:1fr}.page-heading h1{font-size:30px}.demo-pill{letter-spacing:.3px}.breadcrumb{font-size:10px}}
+
+
+/* MIQAI visual refinement · hybrid / balanced */
+:root {
+  color: #183247;
+  background: #f2f6f8;
+}
+body { background: #f2f6f8; }
+.sidebar {
+  background: linear-gradient(180deg,#102b40 0%,#0c2234 100%);
+  box-shadow: 8px 0 28px #10283b12;
+}
+.brand {
+  min-height: 120px;
+  margin-bottom: 34px;
+  border: 1px solid #e6edf0;
+  box-shadow: 0 8px 24px #071b2b18;
+}
+.main-area { background: #f2f6f8; }
+.topbar {
+  height: 76px;
+  padding: 0 42px;
+  background: #ffffffed;
+  backdrop-filter: blur(12px);
+}
+.breadcrumb { font-size: 12px; }
+.dashboard-content {
+  max-width: 1600px;
+  padding: 42px 42px 32px;
+}
+.page-heading { margin-bottom: 28px; }
+.page-heading h1 {
+  font-size: clamp(36px,3.2vw,48px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+}
+.page-subtitle { font-size: 14px; }
+.environment-select {
+  min-width: 250px;
+  padding: 14px 17px;
+  border-radius: 13px;
+  box-shadow: 0 8px 26px #1832470a;
+}
+.demo-notice {
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  font-size: 11px;
+  margin-bottom: 22px;
+}
+.overview-grid { grid-template-columns: 1.08fr .92fr; gap: 18px; }
+.card,.metric-card {
+  border: 1px solid #e4ebef;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #16354a0a;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover,.metric-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4e4dc;
+  box-shadow: 0 14px 34px #16354a12;
+}
+.status-card,.insight-card { min-height: 248px; padding: 25px 27px; }
+.status-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg,#fff 0%,#fff 68%,#f0f8f3 100%);
+}
+.status-card:after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: -82px;
+  top: -95px;
+  border: 1px solid #8dc7a54a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #8dc7a51a,0 0 0 38px #8dc7a510;
+  pointer-events: none;
+}
+.section-kicker,.eyebrow { font-size: 10px; letter-spacing: 1.8px; }
+.soft-label { font-size: 9px; }
+.status-main { gap: 19px; padding: 28px 0 23px; }
+.status-symbol {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  box-shadow: 0 7px 18px #bd8a361c;
+}
+.status-main h2 { font-size: 24px; }
+.status-main p { font-size: 12px; }
+.status-overline,.mini-label { font-size: 9px; }
+.status-foot strong { font-size: 12px; }
+.factor-chip { font-size: 10px; padding: 7px 10px; }
+.insight-card h3,.action-card h3,.impact-card h3 {
+  font-size: 19px;
+  margin-top: 20px;
+}
+.insight-copy,.action-card>p,.impact-card>p {
+  font-size: 12px;
+  line-height: 1.75;
+}
+.insight-bottom { margin-top: 25px; font-size: 10px; }
+.metrics-section { margin-top: 39px; }
+.section-heading { margin-bottom: 17px; }
+.section-heading h2 { font-size: 22px; }
+.section-caption { font-size: 9px; }
+.metrics-grid { gap: 14px; }
+.metric-card { padding: 18px 19px 16px; min-height: 148px; }
+.metric-icon { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
+.metric-name { font-size: 11px; }
+.metric-value { font-size: 30px; margin: 14px 0 10px; }
+.metric-value span { font-size: 11px; }
+.metric-foot { font-size: 9px; }
+.metric-line { width: 68px; }
+.lower-grid { gap: 18px; margin-top: 20px; }
+.action-card,.impact-card { padding: 23px 25px; min-height: 245px; }
+.action-list { gap: 12px; margin-top: 19px; }
+.action-list div { font-size: 11px; }
+.card-disclaimer { font-size: 9px; }
+.impact-note { padding: 13px; margin-top: 20px; font-size: 10px; }
+.foundation-strip {
+  margin-top: 20px;
+  padding: 21px 24px;
+  border-radius: 14px;
+  background: linear-gradient(100deg,#eaf4ee 0%,#f3f8f7 100%);
+}
+.foundation-mark { width: 43px; height: 43px; border-radius: 12px; }
+.foundation-strip strong { font-size: 14px; }
+.foundation-strip p { font-size: 10px; }
+.page-footer { margin-top: 25px; font-size: 9px; }
+@media(max-width:1100px) {
+  .dashboard-content { padding: 34px 28px 26px; }
+  .topbar { padding: 0 28px; }
+  .status-card,.insight-card { padding: 22px; }
+}
+@media(max-width:760px) {
+  .topbar { height: 60px; padding: 0 18px; }
+  .dashboard-content { padding: 28px 17px 22px; }
+  .page-heading h1 { font-size: 35px; }
+  .page-subtitle { font-size: 13px; }
+  .status-card,.insight-card { padding: 21px; }
+  .status-main h2 { font-size: 21px; }
+  .metrics-section { margin-top: 30px; }
+  .section-heading h2 { font-size: 19px; }
+  .metric-card { min-height: 132px; padding: 14px 12px; }
+  .metric-value { font-size: 25px; }
+  .action-card,.impact-card { padding: 20px; }
+  .foundation-strip { padding: 17px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .card,.metric-card { transition: none; }
+  .card:hover,.metric-card:hover { transform: none; }
+}
