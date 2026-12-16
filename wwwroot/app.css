@@ -2310,3 +2310,58 @@ body { background: #f2f6f8; }
     }
     .experience-grid { padding:0 14px 15px !important; }
 }
+
+
+/* Legibility and particle interpretation */
+.brand-line img {
+    width:160px !important;
+    height:112px !important;
+    flex:0 0 160px !important;
+    object-fit:contain;
+    object-position:center;
+    background:#fff;
+}
+.brand-line { gap:24px; }
+.reading-summary-title { font-size:14px !important; }
+.compact-reading { padding:13px 14px; gap:6px 9px; }
+.compact-reading > span { font-size:12px !important; line-height:1.35; }
+.compact-reading > strong { font-size:19px !important; }
+.compact-reading > small { font-size:11px !important; }
+.compact-reading > em { font-size:10px !important; }
+.particle-count-readings { margin-top:16px; }
+.particle-explainer {
+    margin-top:18px;
+    padding:18px 20px;
+    border:1px solid rgba(87,143,178,.3);
+    border-radius:12px;
+    background:rgba(8,25,43,.62);
+}
+.particle-explainer h3 {
+    margin:0 0 12px;
+    color:#eaf4ff;
+    font-size:16px;
+}
+.particle-explainer p {
+    margin:8px 0;
+    color:#b7cadd;
+    font-size:13px;
+    line-height:1.6;
+}
+.particle-explainer strong { color:#f0f6ff; }
+.particle-explainer .particle-caution {
+    margin-top:13px;
+    padding:10px 12px;
+    border-left:3px solid #d6aa54;
+    border-radius:5px;
+    background:rgba(214,170,84,.08);
+    color:#d7c9a8;
+}
+@media (max-width:760px) {
+    .brand-line img { width:82px !important; height:68px !important; flex-basis:82px !important; }
+    .reading-summary-title { font-size:13px !important; }
+    .compact-reading > span { font-size:11px !important; }
+    .compact-reading > strong { font-size:17px !important; }
+    .compact-reading > small, .compact-reading > em { font-size:10px !important; }
+    .particle-explainer { padding:14px; }
+    .particle-explainer p { font-size:12px; }
+}
