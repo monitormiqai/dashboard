@@ -2454,3 +2454,61 @@ body { background: #f2f6f8; }
     .panel-impacts .impact-item h3 { font-size:16px !important; }
     .panel-impacts .impact-item p { font-size:13px !important; }
 }
+
+
+/* Correção de contraste — painel Ação (mesmo padrão de Impactos) */
+.panel-action .panel-intro {
+    background:#172d45 !important;
+    color:#c4d5e5 !important;
+    border:1px solid rgba(148,177,204,.22);
+    font-size:15px !important;
+    line-height:1.65 !important;
+}
+.panel-action .content-item.action-item {
+    background:#172d45 !important;
+    border:1px solid rgba(148,177,204,.24) !important;
+    border-left:4px solid #55b895 !important;
+    color:#c5d5e5 !important;
+    padding:20px 22px !important;
+    border-radius:11px !important;
+    grid-template-columns:38px minmax(0,1fr);
+    gap:13px;
+}
+.panel-action .action-item h3 {
+    color:#f0f5fb !important;
+    font-size:18px !important;
+    line-height:1.45 !important;
+    margin:3px 0 10px !important;
+}
+.panel-action .action-item p {
+    color:#c3d2e1 !important;
+    font-size:15px !important;
+    line-height:1.7 !important;
+    margin:0 !important;
+}
+.panel-action .action-number {
+    width:34px !important;
+    height:34px !important;
+    border-radius:9px !important;
+    background:rgba(85,184,149,.15) !important;
+    color:#75d6b2 !important;
+    font-size:13px !important;
+}
+.brand-copy h1 {
+    outline:none !important;
+    border:0 !important;
+    box-shadow:none !important;
+}
+.brand-copy h1:focus,
+.brand-copy h1:focus-visible {
+    outline:none !important;
+    border:0 !important;
+    box-shadow:none !important;
+}
+@media(max-width:760px) {
+    .panel-action .panel-intro { font-size:13px !important; }
+    .panel-action .action-item { padding:15px !important; grid-template-columns:30px minmax(0,1fr); }
+    .panel-action .action-item h3 { font-size:16px !important; }
+    .panel-action .action-item p { font-size:13px !important; }
+    .panel-action .action-number { width:28px !important; height:28px !important; }
+}
