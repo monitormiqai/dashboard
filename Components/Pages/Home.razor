@@ -115,7 +115,7 @@
                                 <span>@MetricLabel(Text(reading, "parameter") ?? "")</span>
                                 <strong>@FormatValue(reading)</strong>
                                 <small>partículas/cm³</small>
-                                <em>Medição de quantidade</em>
+                                <em>Quantidade de partículas detectadas</em>
                             </div>
                         }
                     </div>
@@ -204,8 +204,39 @@
 
 
 
+                    <div class="foundation-intro">
+                        <h3>Conhecimento técnico a serviço do ambiente</h3>
+                        <p>O MIQAI reúne medições ambientais, referências técnicas e interpretação contextual para apoiar o acompanhamento da qualidade do ar interior. As referências abaixo não representam, por si só, uma declaração de conformidade normativa.</p>
+                    </div>
+                    <div class="foundation-cards">
+                        <article class="foundation-card">
+                            <span class="foundation-card-icon">▤</span>
+                            <div><h3>Normas e referências brasileiras</h3>
+                            <p><strong>ABNT NBR 17037:2023</strong> — referência relacionada à qualidade do ar interior. Sua aplicação como critério operacional do MIQAI depende de validação específica.</p>
+                            <p><strong>Série ABNT NBR 16401</strong> — referências técnicas relacionadas a sistemas de ar-condicionado e qualidade do ar interior; aplicabilidade e critérios devem ser verificados conforme o contexto.</p></div>
+                        </article>
+                        <article class="foundation-card">
+                            <span class="foundation-card-icon">◎</span>
+                            <div><h3>Ciência e documentação técnica</h3>
+                            <p><strong>Organização Mundial da Saúde (OMS)</strong> — diretrizes e evidências científicas sobre poluentes do ar e saúde.</p>
+                            <p><strong>Documentação dos fabricantes</strong> — características, princípios de medição e limitações dos sensores utilizados no equipamento.</p></div>
+                        </article>
+                        <article class="foundation-card">
+                            <span class="foundation-card-icon">♧</span>
+                            <div><h3>Objetivos de Desenvolvimento Sustentável (ODS)</h3>
+                            <p><strong>ODS 3:</strong> Saúde e Bem-Estar · <strong>ODS 4:</strong> Educação de Qualidade · <strong>ODS 11:</strong> Cidades e Comunidades Sustentáveis · <strong>ODS 12:</strong> Consumo e Produção Responsáveis.</p>
+                            <p>O monitoramento pode apoiar iniciativas de ambientes internos mais bem acompanhados. Essa relação é uma contribuição potencial, não certificação ou comprovação de cumprimento dos ODS.</p></div>
+                        </article>
+                        <article class="foundation-card">
+                            <span class="foundation-card-icon">◇</span>
+                            <div><h3>ESG e gestão ambiental</h3>
+                            <p><strong>Ambiental:</strong> acompanhamento de condições internas e apoio à identificação de oportunidades de melhoria.</p>
+                            <p><strong>Social:</strong> informação para apoiar decisões sobre ambientes utilizados por pessoas.</p>
+                            <p><strong>Governança:</strong> registros e evidências para documentar acompanhamento e ações realizadas.</p></div>
+                        </article>
+                    </div>
                     <div class="foundation-group">
-                        <h3>Referências utilizadas</h3>
+                        <h3>Referências associadas a esta leitura</h3>
                         @foreach (var item in ResponseItems("foundation", "references"))
                         {
                             <article class="reference-item">
