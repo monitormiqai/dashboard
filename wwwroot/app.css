@@ -2512,3 +2512,70 @@ body { background: #f2f6f8; }
     .panel-action .action-item p { font-size:13px !important; }
     .panel-action .action-number { width:28px !important; height:28px !important; }
 }
+
+
+/* Fundamento: blocos visuais de normas, ciência, ODS e ESG */
+.foundation-intro {
+    padding:18px 20px;
+    margin-bottom:18px;
+    border:1px solid rgba(125,174,207,.24);
+    border-radius:12px;
+    background:linear-gradient(120deg,rgba(41,91,120,.30),rgba(22,46,69,.72));
+}
+.foundation-intro h3 {
+    margin:0 0 8px;
+    color:#f0f6fc;
+    font-size:19px;
+}
+.foundation-intro p {
+    margin:0;
+    color:#c4d4e3;
+    font-size:15px;
+    line-height:1.7;
+}
+.foundation-cards {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:22px;
+}
+.foundation-card {
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:18px;
+    background:#142b43;
+    border:1px solid rgba(148,177,204,.22);
+    border-radius:12px;
+}
+.foundation-card-icon {
+    display:grid;
+    place-items:center;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+    border-radius:11px;
+    background:rgba(70,169,151,.15);
+    color:#78d0b2;
+    font-size:22px;
+}
+.foundation-card h3 {
+    margin:0 0 10px;
+    color:#eaf2fa;
+    font-size:17px;
+}
+.foundation-card p {
+    margin:0 0 8px;
+    color:#c1d1e0;
+    font-size:14px;
+    line-height:1.65;
+}
+.foundation-card p:last-child { margin-bottom:0; }
+.foundation-card strong { color:#f1f6fb; }
+@media(max-width:760px) {
+    .foundation-cards { grid-template-columns:1fr; }
+    .foundation-intro { padding:15px; }
+    .foundation-intro h3 { font-size:17px; }
+    .foundation-intro p,.foundation-card p { font-size:13px; }
+    .foundation-card { padding:15px; }
+}
