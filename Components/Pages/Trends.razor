@@ -61,7 +61,7 @@
                 <div><span>MÉDIA DO PERÍODO</span><strong>@Format(Data.Average) <small>@Unit</small></strong></div>
             </section>
 
-            <section class="trends-chart-card">
+            @if (ComparePeriods && PreviousData is not null)\n            {\n                <section class="trends-summary comparison-summary">\n                    <div><span>MÉDIA DO PERÍODO ANTERIOR</span><strong>@Format(PreviousData.Average) <small>@Unit</small></strong></div>\n                    <div><span>MÍNIMO ANTERIOR</span><strong>@Format(PreviousData.Minimum) <small>@Unit</small></strong></div>\n                    <div><span>MÁXIMO ANTERIOR</span><strong>@Format(PreviousData.Maximum) <small>@Unit</small></strong></div>\n                    <div><span>LEITURAS ANTERIORES</span><strong>@PreviousData.ReadingCount.ToString("N0", Pt)</strong></div>\n                </section>\n            }\n            <section class="trends-chart-card">
                 <div class="trends-chart-header">
                     <div><h2>@ParameterLabel</h2><p>@Data.From.ToLocalTime().ToString("dd/MM HH:mm", Pt) — @Data.To.ToLocalTime().ToString("dd/MM HH:mm", Pt)</p></div>
                     <span>@(Data.ReadingCount > 0 ? "DADOS HISTÓRICOS" : "SEM DADOS NO PERÍODO")</span>
@@ -156,7 +156,7 @@
     private long SelectedDeviceId = 10;
     private string SelectedParameter = "temperature";
     private TimeSpan SelectedPeriod = TimeSpan.FromHours(24);
-    private TrendResponse? Data;
+    private TrendResponse? Data;\n    private TrendResponse? PreviousData;\n    private bool ComparePeriods;
     private bool Loading = true;
     private string? Error;
 
@@ -184,14 +184,14 @@
         try
         {
             var to = DateTimeOffset.UtcNow;
-            Data = await TrendsService.GetAsync(SelectedDeviceId, SelectedParameter, to - SelectedPeriod, to, CancellationToken.None);
+            Data = await TrendsService.GetAsync(SelectedDeviceId, SelectedParameter, to - SelectedPeriod, to, CancellationToken.None);\n            PreviousData = ComparePeriods ? await TrendsService.GetAsync(SelectedDeviceId, SelectedParameter, to - (SelectedPeriod * 2), to - SelectedPeriod, CancellationToken.None) : null;
         }
         catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or ArgumentException or KeyNotFoundException)
         { Error = "Não foi possível consultar o histórico deste dispositivo e período."; }
         finally { Loading = false; }
     }
 
-    private async Task SelectParameter(string value) { SelectedParameter = value; await LoadAsync(); }
+    private async Task SelectParameter(string value) { SelectedParameter = value; await LoadAsync(); }\n    private async Task ToggleCompare() { ComparePeriods = !ComparePeriods; await LoadAsync(); }
     private async Task SelectPeriod(TimeSpan value) { SelectedPeriod = value; await LoadAsync(); }
     private async Task DeviceChanged(ChangeEventArgs e)
     {
