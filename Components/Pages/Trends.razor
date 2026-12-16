@@ -1,0 +1,224 @@
+@page "/tendencias"
+@using System.Globalization
+@inject MiqaiDashboard.Services.SupabaseDashboardService DashboardService
+@inject MiqaiDashboard.Services.TrendsService TrendsService
+
+<PageTitle>Tendências · MIQAI</PageTitle>
+
+<div class="trends-page">
+    <div class="trends-heading">
+        <div>
+            <div class="trends-eyebrow">MONITORAMENTO HISTÓRICO</div>
+            <h1>Tendências</h1>
+            <p>Acompanhe o comportamento das medições ao longo do tempo. Esta área apresenta dados históricos, não diagnósticos ambientais.</p>
+        </div>
+        <div class="trends-device">
+            <label for="trend-device">DISPOSITIVO / AMBIENTE</label>
+            <select id="trend-device" value="@SelectedDeviceId" @onchange="DeviceChanged">
+                @foreach (var device in Devices)
+                {
+                    <option value="@device.DeviceId">MIQAI-@device.DeviceId — @device.EnvironmentName</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <div class="trends-message error">@Error</div>
+    }
+    else if (Loading)
+    {
+        <div class="trends-message">Consultando histórico disponível…</div>
+    }
+    else if (Devices.Count == 0)
+    {
+        <div class="trends-message">Nenhum dispositivo autorizado para consulta.</div>
+    }
+    else
+    {
+        <section class="trends-controls">
+            <div class="trend-parameters">
+                @foreach (var p in ParameterOptions)
+                {
+                    <button class="@(SelectedParameter == p.Key ? "selected" : "")" @onclick="() => SelectParameter(p.Key)">@p.Label</button>
+                }
+            </div>
+            <div class="trend-periods">
+                @foreach (var p in PeriodOptions)
+                {
+                    <button class="@(SelectedPeriod == p.Value ? "selected" : "")" @onclick="() => SelectPeriod(p.Value)">@p.Label</button>
+                }
+            </div>
+        </section>
+
+        @if (Data is not null)
+        {
+            <section class="trends-summary">
+                <div><span>LEITURAS VÁLIDAS</span><strong>@Data.ReadingCount.ToString("N0", Pt)</strong></div>
+                <div><span>MÍNIMO DO PERÍODO</span><strong>@Format(Data.Minimum) <small>@Unit</small></strong></div>
+                <div><span>MÁXIMO DO PERÍODO</span><strong>@Format(Data.Maximum) <small>@Unit</small></strong></div>
+                <div><span>MÉDIA DO PERÍODO</span><strong>@Format(Data.Average) <small>@Unit</small></strong></div>
+            </section>
+
+            <section class="trends-chart-card">
+                <div class="trends-chart-header">
+                    <div><h2>@ParameterLabel</h2><p>@Data.From.ToLocalTime().ToString("dd/MM HH:mm", Pt) — @Data.To.ToLocalTime().ToString("dd/MM HH:mm", Pt)</p></div>
+                    <span>@(Data.ReadingCount > 0 ? "DADOS HISTÓRICOS" : "SEM DADOS NO PERÍODO")</span>
+                </div>
+                @if (Data.ReadingCount == 0)
+                {
+                    <div class="empty-chart">Não há medições com horário confiável para o período selecionado.</div>
+                }
+                else
+                {
+                    <svg class="trend-chart" viewBox="0 0 1000 300" role="img" aria-label="Gráfico temporal de @ParameterLabel">
+                        @for (var i = 0; i < 5; i++)
+                        {
+                            var y = 25 + i * 58;
+                            <line x1="64" y1="@y" x2="980" y2="@y" stroke="#e7edf0" stroke-width="1" />
+                        }
+                        <path d="@AveragePath" fill="none" stroke="#23865f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        @foreach (var gap in Data.Gaps)
+                        {
+                            var x = XFor(gap.From);
+                            <line x1="@x" y1="24" x2="@x" y2="257" stroke="#d7a34d" stroke-width="2" stroke-dasharray="5 5" opacity=".65" />
+                        }
+                        <text x="64" y="288" fill="#82939e" font-size="12">@Data.From.ToLocalTime().ToString("dd/MM HH:mm", Pt)</text>
+                        <text x="980" y="288" text-anchor="end" fill="#82939e" font-size="12">@Data.To.ToLocalTime().ToString("dd/MM HH:mm", Pt)</text>
+                        <text x="64" y="15" fill="#82939e" font-size="11">@Format(ChartMax)</text>
+                        <text x="64" y="273" fill="#82939e" font-size="11">@Format(ChartMin)</text>
+                    </svg>
+                    <div class="chart-legend"><span><i></i> Média por intervalo</span><span><b></b> Lacuna de coleta</span><small>O gráfico mantém espaços sem medições; os pontos representam médias dos intervalos.</small></div>
+                }
+            </section>
+
+            <section class="trends-quality">
+                <div><strong>Integridade temporal</strong><span>@Data.Gaps.Count lacunas identificadas no período</span></div>
+                <div><strong>Intervalo mediano</strong><span>@(Data.MedianIntervalSeconds.HasValue ? $"{Data.MedianIntervalSeconds.Value:N0} segundos" : "Não disponível")</span></div>
+                <div><strong>Horário utilizado</strong><span>Somente medições com timestamp sincronizado</span></div>
+            </section>
+            <p class="trends-footnote">Estatísticas calculadas no servidor a partir das leituras válidas do período. Leituras sem horário confiável são excluídas da série temporal. Não há interpolação de valores nas lacunas.</p>
+        }
+    }
+</div>
+
+<style>
+.trends-page{max-width:1500px;margin:auto;padding:38px clamp(18px,3vw,48px) 50px;color:#1c3547}
+.trends-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+.trends-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.7px;color:#6f9582}
+.trends-heading h1{font:800 38px Manrope,sans-serif;letter-spacing:-1.4px;margin:9px 0;color:#17364b}
+.trends-heading p{font-size:13px;color:#7b8e99;max-width:680px;line-height:1.6;margin:0}
+.trends-device{background:#fff;border:1px solid #e4ebef;border-radius:12px;padding:12px 15px;min-width:245px}
+.trends-device label{display:block;font-size:9px;letter-spacing:1px;color:#8b9ba4;margin-bottom:6px}
+.trends-device select{width:100%;border:0;background:transparent;color:#294456;font-weight:600;outline:none}
+.trends-controls{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.trend-parameters,.trend-periods{display:flex;gap:6px;flex-wrap:wrap}
+.trend-parameters button,.trend-periods button{border:1px solid #e0e8ec;background:#fff;color:#657b88;border-radius:8px;padding:9px 13px;font-size:11px;font-weight:600;cursor:pointer}
+.trend-parameters button.selected,.trend-periods button.selected{background:#173b4c;border-color:#173b4c;color:#fff}
+.trends-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.trends-summary>div{background:#fff;border:1px solid #e6edf0;border-radius:12px;padding:17px}
+.trends-summary span{display:block;font-size:9px;letter-spacing:1px;color:#8b9ba4;margin-bottom:9px}
+.trends-summary strong{font:700 24px Manrope,sans-serif;color:#244456}
+.trends-summary small{font:500 10px 'DM Sans',sans-serif;color:#82939d}
+.trends-chart-card{background:#fff;border:1px solid #e6edf0;border-radius:14px;padding:20px 22px}
+.trends-chart-header{display:flex;justify-content:space-between;align-items:start}
+.trends-chart-header h2{font:700 18px Manrope,sans-serif;margin:0 0 5px;color:#244456}
+.trends-chart-header p{font-size:11px;color:#8a9aa4;margin:0}
+.trends-chart-header>span{font-size:9px;letter-spacing:1px;color:#6f9a82;font-weight:700}
+.trend-chart{width:100%;height:auto;display:block;margin-top:16px;overflow:visible}
+.chart-legend{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:10px;color:#718590}
+.chart-legend span{display:flex;align-items:center;gap:7px}.chart-legend i{width:16px;height:3px;background:#23865f;border-radius:4px}.chart-legend b{width:2px;height:13px;background:#d7a34d;display:inline-block}
+.chart-legend small{color:#9aa8b0}
+.trends-quality{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.trends-quality>div{padding:14px 16px;background:#f0f5f3;border-radius:10px}
+.trends-quality strong,.trends-quality span{display:block}.trends-quality strong{font-size:11px;color:#365d49;margin-bottom:5px}.trends-quality span{font-size:10px;color:#7e9388}
+.trends-footnote{font-size:10px;line-height:1.6;color:#8999a2;margin-top:14px}
+.trends-message,.empty-chart{padding:28px;text-align:center;background:#fff;border:1px solid #e5ecef;border-radius:12px;color:#7b8e99;font-size:13px}
+.trends-message.error{color:#9a5d4b;background:#fff8f5}
+@@media(max-width:850px){.trends-heading{align-items:stretch;flex-direction:column}.trends-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.trends-quality{grid-template-columns:1fr}.trends-controls{flex-direction:column}}
+@@media(max-width:520px){.trends-summary{gap:8px}.trends-summary>div{padding:13px}.trends-summary strong{font-size:20px}.trends-chart-card{padding:15px 10px}.trends-chart-header{padding:0 7px}.trend-parameters button,.trend-periods button{padding:8px 10px}.trends-heading h1{font-size:32px}}
+</style>
+
+@code {
+    private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly (string Key, string Label)[] ParameterOptions =
+    [
+        ("temperature", "Temperatura"), ("humidity", "Umidade"), ("co2", "CO₂"),
+        ("pm1_0", "PM1.0"), ("pm25", "PM2.5"), ("pm4_0", "PM4.0"), ("pm10", "PM10")
+    ];
+    private static readonly (string Label, TimeSpan Value)[] PeriodOptions =
+    [
+        ("1h", TimeSpan.FromHours(1)), ("6h", TimeSpan.FromHours(6)), ("24h", TimeSpan.FromHours(24)),
+        ("7 dias", TimeSpan.FromDays(7)), ("30 dias", TimeSpan.FromDays(30))
+    ];
+    private IReadOnlyList<DashboardDevice> Devices = [];
+    private long SelectedDeviceId = 10;
+    private string SelectedParameter = "temperature";
+    private TimeSpan SelectedPeriod = TimeSpan.FromHours(24);
+    private TrendResponse? Data;
+    private bool Loading = true;
+    private string? Error;
+
+    private string ParameterLabel => ParameterOptions.First(x => x.Key == SelectedParameter).Label;
+    private string Unit => SelectedParameter switch { "temperature" => "°C", "humidity" => "%", "co2" => "ppm", _ => "µg/m³" };
+    private double ChartMin => Data?.Points.Where(x => x.Average.HasValue).Select(x => x.Average!.Value).DefaultIfEmpty(0).Min() ?? 0;
+    private double ChartMax => Data?.Points.Where(x => x.Average.HasValue).Select(x => x.Average!.Value).DefaultIfEmpty(1).Max() ?? 1;
+    private string AveragePath => BuildAveragePath();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Devices = await DashboardService.GetDevicesAsync(CancellationToken.None);
+            if (Devices.Count > 0) { SelectedDeviceId = Devices[0].DeviceId; await LoadAsync(); }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or System.Text.Json.JsonException)
+        { Error = "Não foi possível carregar os dispositivos autorizados."; }
+        finally { Loading = false; }
+    }
+
+    private async Task LoadAsync()
+    {
+        Loading = true; Error = null; Data = null;
+        try
+        {
+            var to = DateTimeOffset.UtcNow;
+            Data = await TrendsService.GetAsync(SelectedDeviceId, SelectedParameter, to - SelectedPeriod, to, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or ArgumentException or KeyNotFoundException)
+        { Error = "Não foi possível consultar o histórico deste dispositivo e período."; }
+        finally { Loading = false; }
+    }
+
+    private async Task SelectParameter(string value) { SelectedParameter = value; await LoadAsync(); }
+    private async Task SelectPeriod(TimeSpan value) { SelectedPeriod = value; await LoadAsync(); }
+    private async Task DeviceChanged(ChangeEventArgs e)
+    {
+        if (long.TryParse(e.Value?.ToString(), out var id)) { SelectedDeviceId = id; await LoadAsync(); }
+    }
+
+    private string BuildAveragePath()
+    {
+        if (Data is null) return "";
+        var valid = Data.Points.Where(p => p.Average.HasValue).ToArray();
+        if (valid.Length == 0) return "";
+        var min = valid.Min(p => p.Average!.Value); var max = valid.Max(p => p.Average!.Value);
+        if (Math.Abs(max - min) < 0.000001) { min -= 1; max += 1; }
+        var span = Math.Max(1, (Data.To - Data.From).TotalSeconds);
+        var path = new System.Text.StringBuilder();
+        var open = false;
+        foreach (var point in Data.Points)
+        {
+            if (!point.Average.HasValue) { open = false; continue; }
+            var x = 64 + (point.At - Data.From).TotalSeconds / span * 916;
+            var y = 257 - (point.Average.Value - min) / (max - min) * 232;
+            path.Append(open ? " L " : " M ").Append(x.ToString("0.0", CultureInfo.InvariantCulture)).Append(' ').Append(y.ToString("0.0", CultureInfo.InvariantCulture));
+            open = true;
+        }
+        return path.ToString();
+    }
+
+    private double XFor(DateTimeOffset time) => Data is null ? 64 : 64 + (time - Data.From).TotalSeconds / Math.Max(1, (Data.To - Data.From).TotalSeconds) * 916;
+    private static string Format(double? value) => value.HasValue ? value.Value.ToString("0.##", Pt) : "—";
+}
