@@ -12,6 +12,11 @@ builder.Services.AddHttpClient<SupabaseDashboardService>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+builder.Services.AddHttpClient<TrendsService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -24,7 +29,7 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 app.MapStaticAssets();
 
-app.MapDashboardApi();\napp.MapTrendsApi();
+app.MapDashboardApi();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
