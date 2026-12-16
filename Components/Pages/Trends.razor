@@ -105,9 +105,11 @@
             </section>
 
             <section class="trends-quality">
-                <div><strong>Cobertura estimada</strong><span>@Data.CoveragePercent.ToString("0.0", Pt)% do período, estimativa baseada no intervalo mediano</span></div>\n                <div><strong>Integridade temporal</strong><span>@Data.Gaps.Count lacunas identificadas no período</span></div>
+                <div><strong>Cobertura estimada</strong><span>@Data.CoveragePercent.ToString("0.0", Pt)% do período, estimativa baseada no intervalo mediano</span></div>
+                <div><strong>Integridade temporal</strong><span>@Data.Gaps.Count lacunas identificadas no período</span></div>
                 <div><strong>Intervalo mediano</strong><span>@(Data.MedianIntervalSeconds.HasValue ? $"{Data.MedianIntervalSeconds.Value:N0} segundos" : "Não disponível")</span></div>
-                <div><strong>Resolução do gráfico</strong><span>Intervalos de @TimeSpan.FromSeconds(Data.BucketSeconds).ToString(@"hh\\:mm\\:ss")</span></div>\n                <div><strong>Horário utilizado</strong><span>Somente medições com timestamp sincronizado</span></div>
+                <div><strong>Resolução do gráfico</strong><span>Intervalos de @(TimeSpan.FromSeconds(Data.BucketSeconds).ToString(@"hh\:mm\:ss"))</span></div>
+                <div><strong>Horário utilizado</strong><span>Somente medições com timestamp sincronizado</span></div>
             </section>
             <p class="trends-footnote">Estatísticas calculadas no servidor a partir das leituras válidas do período. Leituras sem horário confiável são excluídas da série temporal. Não há interpolação de valores nas lacunas.</p>
         }
