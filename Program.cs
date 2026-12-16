@@ -24,7 +24,7 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 app.MapStaticAssets();
 
-app.MapDashboardApi();
+app.MapDashboardApi();\napp.MapTrendsApi();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
