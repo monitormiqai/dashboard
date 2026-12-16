@@ -10,10 +10,6 @@
     <header class="dashboard-topline">
         <div class="brand-line">
             <img src="/images/LogoMiqai.jpg" alt="MIQAI" />
-            <div class="brand-copy">
-                <strong>MIQAI</strong>
-                <span>Inteligência Ambiental &amp; Qualidade do Ar</span>
-            </div>
         </div>
         <div class="topline-controls">
             <div class="brand-status"><span class="connection-dot"></span> ONLINE</div>
@@ -26,25 +22,6 @@
             <h1>Ambientes mais saudáveis</h1>
             <p>Entenda as condições do seu ambiente e descubra o que merece atenção.</p>
         </div>
-        <section class="experience-toolbar">
-            <div class="device-picker">
-                <span class="toolbar-label">AMBIENTE MONITORADO</span>
-                <select aria-label="Selecionar dispositivo e ambiente"
-                        value="@SelectedDeviceId"
-                        @onchange="OnDeviceChanged"
-                        disabled="@(!Devices.Any())">
-                    @foreach (var device in Devices)
-                    {
-                        <option value="@device.DeviceId">MIQAI-@device.DeviceId — @device.EnvironmentName</option>
-                    }
-                </select>
-            </div>
-            <div class="connection-state">
-                <span class="connection-dot"></span>
-                <span>@(RefreshErrorMessage is null ? "Consulta automática" : "Falha na última consulta")</span>
-                <small>Última consulta: @FormatDate(LastSuccessfulRefresh)</small>
-            </div>
-        </section>
     </section>
 
     @if (IsLoading)
@@ -58,20 +35,31 @@
     else if (SelectedDevice is not null && CurrentReading is not null)
     {
         <div class="experience-meta">
-            <span><strong>Dispositivo:</strong> MIQAI-@SelectedDevice.DeviceId</span>
+            <div class="meta-device">
+                <label for="miqai-device-select">DISPOSITIVO</label>
+                <select id="miqai-device-select" aria-label="Selecionar dispositivo e ambiente"
+                        value="@SelectedDeviceId"
+                        @onchange="OnDeviceChanged"
+                        disabled="@(!Devices.Any())">
+                    @foreach (var device in Devices)
+                    {
+                        <option value="@device.DeviceId">MIQAI-@device.DeviceId</option>
+                    }
+                </select>
+            </div>
             <span><strong>Ambiente:</strong> @SelectedDevice.EnvironmentName</span>
             <span><strong>Cliente:</strong> @SelectedDevice.ClientName</span>
-            <span><strong>Leitura:</strong> @FormatDate(CurrentReading.MeasuredAt ?? CurrentReading.ReceivedAt)</span>
+            <span><strong>Última análise:</strong> @FormatDate(LastSuccessfulRefresh)</span>
             @if (!string.IsNullOrWhiteSpace(RefreshErrorMessage))
             {
-                <span class="refresh-warning">Exibindo a última leitura disponível. A consulta automática falhou.</span>
+                <span class="refresh-warning">Exibindo a última leitura disponível. A atualização automática falhou.</span>
             }
         </div>
 
         <nav class="experience-mobile-nav dashboard-side-nav" aria-label="Navegação do painel">
             @foreach (var navItem in PageNames.Select((name, index) => (name, index)))
             {
-                var targetPage = navItem.index <= 1 ? 0 : navItem.index - 1;
+                var targetPage = navItem.index;
                 <button class="@(ActivePage == targetPage ? "selected" : "")"
                         @onclick="() => ActivePage = targetPage"
                         aria-current="@(ActivePage == targetPage ? "page" : null)">
@@ -88,12 +76,6 @@
                     <span class="panel-symbol">◉</span>
                 </header>
                 <div class="panel-body">
-                    <div class="scenario-highlight">
-                        <span class="status-label">CENÁRIO AMBIENTAL</span>
-                        <h3>@Display(FirstItemText("interpretation", "scenarios", "title"), "Leitura do ambiente")</h3>
-                        <p>@Display(FirstItemText("interpretation", "scenarios", "description"), Display(GetText("message"), "A leitura está disponível. Consulte os indicadores para ver as condições observadas."))</p>
-                    </div>
-
                     <div class="reading-summary">
                         <div class="reading-summary-title">Medições do ambiente</div>
                         @foreach (var key in new[] { "temperature", "humidity", "co2" })
@@ -127,6 +109,21 @@
                         }
                     </div>
                     <p class="panel-footnote">Os indicadores são apresentados conforme a disponibilidade e a classificação fornecidas pelo sistema.</p>
+                </div>
+            </section>
+
+            <section class="experience-panel panel-scenario @(ActivePage == 1 ? "active" : "")">
+                <header class="panel-header">
+                    <span class="panel-index">02</span>
+                    <div><h2>CENÁRIO</h2><p>Como interpretar as condições observadas</p></div>
+                    <span class="panel-symbol">◌</span>
+                </header>
+                <div class="panel-body">
+                    <div class="scenario-highlight">
+                        <span class="status-label">CENÁRIO AMBIENTAL</span>
+                        <h3>@Display(FirstItemText("interpretation", "scenarios", "title"), "Leitura do ambiente")</h3>
+                        <p>@Display(FirstItemText("interpretation", "scenarios", "description"), Display(GetText("message"), "A leitura está disponível. Consulte os indicadores para ver as condições observadas."))</p>
+                    </div>
                 </div>
             </section>
 
