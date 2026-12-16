@@ -2409,3 +2409,48 @@ body { background: #f2f6f8; }
     .miqai-experience .compact-reading > em { font-size:11px !important; }
     .miqai-experience .particle-explainer p { font-size:13px !important; }
 }
+
+
+/* Correção de contraste — painel Impactos */
+.panel-impacts .panel-intro {
+    background:#172d45 !important;
+    color:#c4d5e5 !important;
+    border:1px solid rgba(148,177,204,.22);
+    font-size:15px !important;
+    line-height:1.65 !important;
+}
+.panel-impacts .content-item.impact-item {
+    background:#172d45 !important;
+    border:1px solid rgba(148,177,204,.24) !important;
+    border-left:4px solid #a78bdb !important;
+    color:#c5d5e5 !important;
+    padding:20px 22px !important;
+    border-radius:11px !important;
+}
+.panel-impacts .impact-item h3 {
+    color:#f0f5fb !important;
+    font-size:18px !important;
+    line-height:1.45 !important;
+    margin:9px 0 10px !important;
+}
+.panel-impacts .impact-item p {
+    color:#c3d2e1 !important;
+    font-size:15px !important;
+    line-height:1.7 !important;
+    margin:0 !important;
+}
+.panel-impacts .possibility-tag {
+    color:#f1c879 !important;
+    background:rgba(214,170,84,.15) !important;
+    font-size:11px !important;
+    padding:5px 9px !important;
+}
+.panel-impacts .empty-content {
+    color:#c3d2e1 !important;
+}
+@media(max-width:760px) {
+    .panel-impacts .panel-intro { font-size:13px !important; }
+    .panel-impacts .impact-item { padding:15px !important; }
+    .panel-impacts .impact-item h3 { font-size:16px !important; }
+    .panel-impacts .impact-item p { font-size:13px !important; }
+}
