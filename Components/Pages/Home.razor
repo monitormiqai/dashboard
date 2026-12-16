@@ -94,9 +94,9 @@
                     </div>
 
                     <div class="other-readings">
-                        <div class="reading-summary-title">Material particulado e outras medições</div>
+                        <div class="reading-summary-title">Material particulado — concentração em massa</div>
                         @foreach (var reading in ResponseItems("current", "readings").Where(x =>
-                            !new[] { "temperature", "humidity", "co2" }.Contains(Text(x, "parameter") ?? "")))
+                            new[] { "pm1_0", "pm1.0", "pm25", "pm2_5", "pm2.5", "pm4_0", "pm4.0", "pm10" }.Contains((Text(x, "parameter") ?? "").ToLowerInvariant())))
                         {
                             <div class="compact-reading">
                                 <span>@MetricLabel(Text(reading, "parameter") ?? "")</span>
@@ -106,7 +106,27 @@
                             </div>
                         }
                     </div>
-                    <p class="panel-footnote">Os indicadores são apresentados conforme a disponibilidade e a classificação fornecidas pelo sistema.</p>
+                    <div class="other-readings particle-count-readings">
+                        <div class="reading-summary-title">Contagem de partículas — quantidade por cm³</div>
+                        @foreach (var reading in ResponseItems("current", "readings").Where(x =>
+                            new[] { "nc0_5", "nc1_0", "nc2_5", "nc4_0", "nc10_0" }.Contains((Text(x, "parameter") ?? "").ToLowerInvariant())))
+                        {
+                            <div class="compact-reading">
+                                <span>@MetricLabel(Text(reading, "parameter") ?? "")</span>
+                                <strong>@FormatValue(reading)</strong>
+                                <small>partículas/cm³</small>
+                                <em>Medição de quantidade</em>
+                            </div>
+                        }
+                    </div>
+                    <div class="particle-explainer">
+                        <h3>Como entender as medições de partículas</h3>
+                        <p><strong>Concentração em massa (µg/m³):</strong> estima a massa de partículas suspensas em cada metro cúbico de ar. PM1.0, PM2.5, PM4.0 e PM10 representam faixas de tamanho até o diâmetro indicado.</p>
+                        <p><strong>Contagem (partículas/cm³):</strong> indica quantas partículas o sensor detecta por centímetro cúbico de ar em cada canal de tamanho. É uma contagem, não uma medida de massa.</p>
+                        <p><strong>Faixas de tamanho:</strong> os canais de contagem são relacionados e podem ser cumulativos. Por isso, seus valores não devem ser somados entre si.</p>
+                        <p class="particle-caution">A contagem é apresentada como informação descritiva. Não há aqui uma faixa universal de aprovação: a interpretação depende do tamanho das partículas, do ambiente, do método de medição e de referências apropriadas.</p>
+                    </div>
+                    <p class="panel-footnote">Os valores representam a leitura atual do sensor. A apresentação não equivale, por si só, a uma avaliação de conformidade ou de risco à saúde.</p>
                 </div>
             </section>
 
