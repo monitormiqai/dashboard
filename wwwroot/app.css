@@ -2365,3 +2365,47 @@ body { background: #f2f6f8; }
     .particle-explainer { padding:14px; }
     .particle-explainer p { font-size:12px; }
 }
+
+
+/* MIQAI — leitura confortável: ampliação tipográfica geral de aproximadamente 25% */
+.miqai-experience { font-size:125%; }
+.miqai-experience .dashboard-side-nav button {
+    font-size:clamp(13px,1vw,16px) !important;
+    padding:12px 18px !important;
+}
+.miqai-experience .experience-meta,
+.miqai-experience .experience-meta label,
+.miqai-experience .experience-meta select {
+    font-size:14px !important;
+}
+.miqai-experience .panel-header h2 { font-size:21px !important; }
+.miqai-experience .panel-header p { font-size:14px !important; }
+.miqai-experience .reading-summary-title { font-size:18px !important; }
+.miqai-experience .main-reading { min-height:160px; padding:22px !important; }
+.miqai-experience .main-reading .reading-name { font-size:16px !important; }
+.miqai-experience .main-reading strong { font-size:40px !important; }
+.miqai-experience .main-reading .reading-unit { font-size:15px !important; }
+.miqai-experience .assessment-pill { font-size:13px !important; padding:7px 11px !important; }
+.miqai-experience .compact-reading { padding:16px 17px !important; }
+.miqai-experience .compact-reading > span { font-size:15px !important; }
+.miqai-experience .compact-reading > strong { font-size:24px !important; }
+.miqai-experience .compact-reading > small { font-size:13px !important; }
+.miqai-experience .compact-reading > em { font-size:12px !important; }
+.miqai-experience .particle-explainer h3 { font-size:19px !important; }
+.miqai-experience .particle-explainer p { font-size:15px !important; line-height:1.65 !important; }
+.miqai-experience .panel-footnote { font-size:13px !important; }
+@media (max-width:760px) {
+    .miqai-experience .dashboard-side-nav button { font-size:12px !important; padding:10px 12px !important; }
+    .miqai-experience .experience-meta,
+    .miqai-experience .experience-meta label,
+    .miqai-experience .experience-meta select { font-size:12px !important; }
+    .miqai-experience .panel-header h2 { font-size:18px !important; }
+    .miqai-experience .reading-summary-title { font-size:15px !important; }
+    .miqai-experience .main-reading { min-height:130px; padding:15px !important; }
+    .miqai-experience .main-reading strong { font-size:30px !important; }
+    .miqai-experience .compact-reading > span { font-size:13px !important; }
+    .miqai-experience .compact-reading > strong { font-size:20px !important; }
+    .miqai-experience .compact-reading > small { font-size:12px !important; }
+    .miqai-experience .compact-reading > em { font-size:11px !important; }
+    .miqai-experience .particle-explainer p { font-size:13px !important; }
+}
