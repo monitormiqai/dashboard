@@ -69,7 +69,7 @@ public sealed class TrendsService(HttpClient http, IConfiguration configuration)
         var medianInterval = intervalSeconds.Length == 0 ? (double?)null :
             intervalSeconds.Length % 2 == 1 ? intervalSeconds[intervalSeconds.Length / 2] :
             (intervalSeconds[intervalSeconds.Length / 2 - 1] + intervalSeconds[intervalSeconds.Length / 2]) / 2d;
-        var gapThreshold = Math.Max(120d, (medianInterval ?? 60d) * 2.5d);
+        var gapThreshold = Math.Max(90d, (medianInterval ?? 60d) * 1.5d);
         var points = new List<TrendPoint>();
         for (long i = 0; i <= (long)Math.Ceiling(duration.Ticks / (double)bucketTicks); i++)
         {
