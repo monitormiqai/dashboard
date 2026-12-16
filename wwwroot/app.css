@@ -2170,3 +2170,81 @@ body { background: #f2f6f8; }
  .dashboard-side-nav button { flex:1 0 auto; padding:8px 10px; font-size:9px; }
  .experience-grid { padding:0 14px 15px; }
 }
+
+
+/* MIQAI — correções finais do cabeçalho e da navegação */
+.miqai-experience {
+    width: 100%;
+    min-width: 0;
+}
+.dashboard-topline {
+    min-height: 72px;
+}
+.brand-line img {
+    width: 56px;
+    height: 56px;
+}
+.brand-copy {
+    display: none !important;
+}
+.experience-toolbar,
+.connection-state {
+    display: none !important;
+}
+.experience-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+}
+.meta-device {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 150px;
+}
+.meta-device label {
+    color: #8da9c2;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .9px;
+}
+.meta-device select {
+    max-width: 220px;
+    border: 0;
+    outline: 0;
+    color: #eef6ff;
+    background: transparent;
+    font: 700 11px 'DM Sans', sans-serif;
+}
+.dashboard-side-nav {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    margin: 0 clamp(18px,3vw,42px) 14px !important;
+    padding: 5px !important;
+    overflow-x: auto;
+}
+.experience-grid {
+    padding-left: clamp(18px,3vw,42px) !important;
+}
+.panel-now,
+.panel-scenario {
+    grid-column: 1 / -1;
+}
+@media (max-width: 760px) {
+    .brand-line img { width: 44px; height: 44px; }
+    .experience-meta { align-items: flex-start; gap: 8px 14px; }
+    .meta-device { min-width: 100%; }
+    .meta-device select { max-width: 100%; }
+    .dashboard-side-nav {
+        position: sticky !important;
+        top: 0 !important;
+        margin: 0 14px 11px !important;
+        flex-direction: row !important;
+    }
+    .experience-grid { padding: 0 14px 15px !important; }
+}
