@@ -88,7 +88,7 @@ public sealed class TrendsService(HttpClient http, IConfiguration configuration)
         var max = values.Count == 0 ? (double?)null : values.Max(x => x.Value);
         var avg = values.Count == 0 ? (double?)null : values.Average(x => x.Value);
         var coverage = duration.TotalSeconds <= 0 ? 0 : Math.Min(100, values.Count * (medianInterval ?? 60d) / duration.TotalSeconds * 100d);
-        return new TrendResponse(deviceId, parameter, from, to, values.Count, min, max, avg, medianInterval, coverage, points, gaps);
+        return new TrendResponse(deviceId, parameter, from, to, values.Count, min, max, avg, medianInterval, coverage, bucketSeconds, points, gaps);
     }
 
     private void EnsureAllowed(long id)
@@ -117,4 +117,4 @@ public sealed record TrendPoint(DateTimeOffset At, double? Average, double? Mini
 public sealed record TrendGap(DateTimeOffset From, DateTimeOffset To, double DurationSeconds);
 public sealed record TrendResponse(long DeviceId, string Parameter, DateTimeOffset From, DateTimeOffset To,
     int ReadingCount, double? Minimum, double? Maximum, double? Average, double? MedianIntervalSeconds,
-    double CoveragePercent, IReadOnlyList<TrendPoint> Points, IReadOnlyList<TrendGap> Gaps);
+    double CoveragePercent, long BucketSeconds, IReadOnlyList<TrendPoint> Points, IReadOnlyList<TrendGap> Gaps);
