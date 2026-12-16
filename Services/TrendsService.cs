@@ -36,7 +36,7 @@ public sealed class TrendsService(HttpClient http, IConfiguration configuration)
                 ["device_id"] = $"eq.{deviceId.ToString(CultureInfo.InvariantCulture)}",
                 ["time_status"] = "eq.SYNCED",
                 ["measured_at"] = $"gte.{from.UtcDateTime:O}",
-                ["order"] = "measured_at.asc",
+                ["order"] = "measured_at.asc,reading_id.asc",
                 ["limit"] = PageSize.ToString(CultureInfo.InvariantCulture)
             };
             query["and"] = $"(measured_at.lt.{to.UtcDateTime:O},{parameter}.not.is.null)";
@@ -44,6 +44,7 @@ public sealed class TrendsService(HttpClient http, IConfiguration configuration)
             request.Headers.Add("apikey", _secretKey);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _secretKey);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            request.Headers.Add("Range-Unit", "items");
             request.Headers.Range = new RangeHeaderValue(offset, offset + PageSize - 1);
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
             response.EnsureSuccessStatusCode();
