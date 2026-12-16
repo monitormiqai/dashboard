@@ -49,7 +49,7 @@
             </div>
             <span><strong>Ambiente:</strong> @SelectedDevice.EnvironmentName</span>
             <span><strong>Cliente:</strong> @SelectedDevice.ClientName</span>
-            <span><strong>Última análise:</strong> @FormatDate(LastSuccessfulRefresh)</span>
+            <span><strong>Última análise:</strong> @FormatDate(CurrentReading.MeasuredAt ?? CurrentReading.ReceivedAt)</span>
             @if (!string.IsNullOrWhiteSpace(RefreshErrorMessage))
             {
                 <span class="refresh-warning">Exibindo a última leitura disponível. A atualização automática falhou.</span>
