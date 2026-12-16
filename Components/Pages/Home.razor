@@ -2,155 +2,241 @@
 @using System.Globalization
 @using System.Text.Json
 @inject MiqaiDashboard.Services.SupabaseDashboardService DashboardService
+@implements System.IAsyncDisposable
 
-<PageTitle>Agora · MIQAI</PageTitle>
+<PageTitle>MIQAI · Ambientes mais saudáveis</PageTitle>
 
-<div class="dashboard-content" id="agora">
-    <section class="page-heading">
-        <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> MONITORAMENTO AMBIENTAL</div>
-            <h1>O ar do seu ambiente,<br /><span>em perspectiva.</span></h1>
-            <p class="page-subtitle">Uma leitura clara das condições ambientais e do que merece sua atenção.</p>
+<div class="miqai-experience redesigned-dashboard">
+    <header class="dashboard-topline">
+        <div class="brand-line">
+            <img src="/images/LogoMiqai.jpg" alt="MIQAI" />
+            <div class="brand-copy">
+                <strong>MIQAI</strong>
+                <span>Inteligência Ambiental &amp; Qualidade do Ar</span>
+            </div>
         </div>
-        <div class="environment-select">
-            <span class="select-icon">⌂</span>
-            <span>
-                <small>DISPOSITIVO — AMBIENTE</small>
-                <select aria-label="Selecionar dispositivo e ambiente" value="@SelectedDeviceId" @onchange="OnDeviceChanged" disabled="@(!Devices.Any())">
+        <div class="topline-controls">
+            <div class="brand-status"><span class="connection-dot"></span> ONLINE</div>
+            <div class="demo-pill"><span></span> AMBIENTE DEMONSTRATIVO</div>
+        </div>
+    </header>
+
+    <section class="dashboard-intro">
+        <div>
+            <h1>Ambientes mais saudáveis</h1>
+            <p>Entenda as condições do seu ambiente e descubra o que merece atenção.</p>
+        </div>
+        <section class="experience-toolbar">
+            <div class="device-picker">
+                <span class="toolbar-label">AMBIENTE MONITORADO</span>
+                <select aria-label="Selecionar dispositivo e ambiente"
+                        value="@SelectedDeviceId"
+                        @onchange="OnDeviceChanged"
+                        disabled="@(!Devices.Any())">
                     @foreach (var device in Devices)
                     {
                         <option value="@device.DeviceId">MIQAI-@device.DeviceId — @device.EnvironmentName</option>
                     }
                 </select>
-            </span>
-        </div>
+            </div>
+            <div class="connection-state">
+                <span class="connection-dot"></span>
+                <span>@(RefreshErrorMessage is null ? "Consulta automática" : "Falha na última consulta")</span>
+                <small>Última consulta: @FormatDate(LastSuccessfulRefresh)</small>
+            </div>
+        </section>
     </section>
 
     @if (IsLoading)
     {
-        <div class="demo-notice"><span class="notice-icon">…</span><span>Consultando dispositivos e leituras reais do MIQAI.</span></div>
+        <div class="experience-message"><span>◌</span> Consultando os dados do ambiente…</div>
     }
     else if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
-        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span><strong>Dados indisponíveis.</strong> @ErrorMessage</span></div>
+        <div class="experience-message experience-error"><span>ⓘ</span> @ErrorMessage</div>
     }
     else if (SelectedDevice is not null && CurrentReading is not null)
     {
-        <div class="demo-notice">
-            <span class="notice-icon">●</span>
-            <span><strong>Dados reais do dispositivo.</strong> Ambiente: @SelectedDevice.EnvironmentName · Cliente: @SelectedDevice.ClientName · ID: @SelectedDevice.DeviceId</span>
-            <span class="notice-tag">@SelectedDevice.Status</span>
+        <div class="experience-meta">
+            <span><strong>Dispositivo:</strong> MIQAI-@SelectedDevice.DeviceId</span>
+            <span><strong>Ambiente:</strong> @SelectedDevice.EnvironmentName</span>
+            <span><strong>Cliente:</strong> @SelectedDevice.ClientName</span>
+            <span><strong>Leitura:</strong> @FormatDate(CurrentReading.MeasuredAt ?? CurrentReading.ReceivedAt)</span>
+            @if (!string.IsNullOrWhiteSpace(RefreshErrorMessage))
+            {
+                <span class="refresh-warning">Exibindo a última leitura disponível. A consulta automática falhou.</span>
+            }
         </div>
 
-        <section class="overview-grid">
-            <article class="card status-card">
-                <div class="card-topline">
-                    <span class="section-kicker">AGORA <span class="live-indicator"></span></span>
-                    <span class="soft-label">PUBLIC RESPONSE · V@(ResponseText("version") ?? "—")</span>
-                </div>
-                <div class="status-main">
-                    <div class="status-symbol"><span>◎</span></div>
-                    <div>
-                        <div class="status-overline">@Display(ResponseText("status"), "STATUS NÃO INFORMADO")</div>
-                        <h2>@Display(ResponseText("diagnosis", "title"), Display(ResponseText("diagnosis"), "Diagnóstico indisponível"))</h2>
-                        <p>@Display(ResponseText("message"), "A Public Response não forneceu uma mensagem para esta leitura.")</p>
+        <nav class="experience-mobile-nav dashboard-side-nav" aria-label="Navegação do painel">
+            @foreach (var navItem in PageNames.Select((name, index) => (name, index)))
+            {
+                var targetPage = navItem.index <= 1 ? 0 : navItem.index - 1;
+                <button class="@(ActivePage == targetPage ? "selected" : "")"
+                        @onclick="() => ActivePage = targetPage"
+                        aria-current="@(ActivePage == targetPage ? "page" : null)">
+                    @navItem.name
+                </button>
+            }
+        </nav>
+
+        <main class="experience-grid">
+            <section class="experience-panel panel-now @(ActivePage == 0 ? "active" : "")">
+                <header class="panel-header">
+                    <span class="panel-index">01</span>
+                    <div><h2>AGORA</h2><p>O que está acontecendo</p></div>
+                    <span class="panel-symbol">◉</span>
+                </header>
+                <div class="panel-body">
+                    <div class="scenario-highlight">
+                        <span class="status-label">CENÁRIO AMBIENTAL</span>
+                        <h3>@Display(FirstItemText("interpretation", "scenarios", "title"), "Leitura do ambiente")</h3>
+                        <p>@Display(FirstItemText("interpretation", "scenarios", "description"), Display(GetText("message"), "A leitura está disponível. Consulte os indicadores para ver as condições observadas."))</p>
                     </div>
-                </div>
-                <div class="status-divider"></div>
-                <div class="status-foot">
-                    <div><span class="mini-label">ÚLTIMA RECEPÇÃO</span><strong>@FormatDate(CurrentReading.ReceivedAt)</strong></div>
-                    <span class="factor-chip">@Display(CurrentReading.TimeStatus, "HORÁRIO —")</span>
-                </div>
-            </article>
 
-            <article class="card insight-card" id="cenario">
-                <div class="card-topline"><span class="section-kicker">CENÁRIO</span><span class="card-symbol">⌁</span></div>
-                <h3>@Display(ResponseText("scenario", "title"), "Cenário ambiental")</h3>
-                <p class="insight-copy">@Display(ResponseText("scenario", "description"), Display(ResponseText("scenario"), "A Public Response não forneceu descrição do cenário."))</p>
-                <div class="insight-bottom">
-                    <span>@Display(ResponseText("relationship"), "Relação entre parâmetros não informada.")</span>
+                    <div class="reading-summary">
+                        <div class="reading-summary-title">Medições do ambiente</div>
+                        @foreach (var key in new[] { "temperature", "humidity", "co2" })
+                        {
+                            var reading = FindReading(key);
+                            if (reading.HasValue)
+                            {
+                                <div class="main-reading">
+                                    <div class="reading-name">@MetricLabel(key)</div>
+                                    <strong>@FormatValue(reading.Value)</strong>
+                                    <span class="reading-unit">@Text(reading.Value, "unit")</span>
+                                    <span class="assessment-pill @AssessmentClass(Text(reading.Value, "assessment"))">
+                                        @AssessmentLabel(reading.Value)
+                                    </span>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="other-readings">
+                        <div class="reading-summary-title">Material particulado e outras medições</div>
+                        @foreach (var reading in ResponseItems("current", "readings").Where(x =>
+                            !new[] { "temperature", "humidity", "co2" }.Contains(Text(x, "parameter") ?? "")))
+                        {
+                            <div class="compact-reading">
+                                <span>@MetricLabel(Text(reading, "parameter") ?? "")</span>
+                                <strong>@FormatValue(reading)</strong>
+                                <small>@Text(reading, "unit")</small>
+                                <em class="@AssessmentClass(Text(reading, "assessment"))">@AssessmentLabel(reading)</em>
+                            </div>
+                        }
+                    </div>
+                    <p class="panel-footnote">Os indicadores são apresentados conforme a disponibilidade e a classificação fornecidas pelo sistema.</p>
                 </div>
-            </article>
-        </section>
+            </section>
 
-        <section class="metrics-section">
-            <div class="section-heading">
-                <div><div class="eyebrow">LEITURAS DO AMBIENTE</div><h2>Indicadores ambientais</h2></div>
-                <span class="section-caption">LEITURA RECEBIDA · @FormatDate(CurrentReading.MeasuredAt ?? CurrentReading.ReceivedAt)</span>
-            </div>
-            <div class="metrics-grid">
-                @Metric("Temperatura", CurrentReading.Temperature, "°C")
-                @Metric("Umidade", CurrentReading.Humidity, "%")
-                @Metric("CO₂", CurrentReading.Co2, "ppm")
-                @Metric("CO", CurrentReading.Co, "ppm")
-                @Metric("PM1.0", CurrentReading.Pm1_0, "µg/m³")
-                @Metric("PM2.5", CurrentReading.Pm25, "µg/m³")
-                @Metric("PM4.0", CurrentReading.Pm4_0, "µg/m³")
-                @Metric("PM10", CurrentReading.Pm10, "µg/m³")
-                @Metric("VOC Index", CurrentReading.VocIndex, "índice")
-                @Metric("NOx Index", CurrentReading.NoxIndex, "índice")
-                @Metric("Ponto de orvalho", CurrentReading.DewPoint, "°C")
-                @Metric("Sinal", CurrentReading.SignalStrength, "dBm")
-            </div>
-        </section>
-
-        <section class="lower-grid">
-            <article class="card action-card" id="acao">
-                <div class="card-topline"><span class="section-kicker">AÇÃO</span><span class="action-icon">↗</span></div>
-                <h3>@Display(ResponseText("action", "title"), "Ação recomendada")</h3>
-                <p>@Display(ResponseText("action", "description"), Display(ResponseText("action"), "A Public Response não forneceu uma ação textual."))</p>
-                <div class="action-list">
-                    @foreach (var item in ResponseArray("action"))
+            <section class="experience-panel panel-impacts @(ActivePage == 2 ? "active" : "")">
+                <header class="panel-header">
+                    <span class="panel-index">03</span>
+                    <div><h2>IMPACTOS</h2><p>O que merece atenção</p></div>
+                    <span class="panel-symbol">✳</span>
+                </header>
+                <div class="panel-body">
+                    <div class="panel-intro">Possíveis efeitos associados às condições observadas.</div>
+                    @foreach (var impact in ResponseItems("implications", "impacts"))
                     {
-                        <div><span>•</span> @item</div>
+                        <article class="content-item impact-item">
+                            <span class="possibility-tag">@ImpactStatus(Text(impact, "status"))</span>
+                            <h3>@Display(Text(impact, "title"), "Impacto possível")</h3>
+                            <p>@Display(Text(impact, "description"), "Descrição não informada.")</p>
+                        </article>
+                    }
+                    @if (!ResponseItems("implications", "impacts").Any())
+                    {
+                        <p class="empty-content">Não há impactos descritos para esta leitura.</p>
+                    }
+                    <div class="caution-note">Uma leitura isolada não confirma persistência, causa ou consequência para a saúde.</div>
+                </div>
+            </section>
+
+            <section class="experience-panel panel-action @(ActivePage == 3 ? "active" : "")">
+                <header class="panel-header">
+                    <span class="panel-index">04</span>
+                    <div><h2>AÇÃO</h2><p>O que pode ser feito</p></div>
+                    <span class="panel-symbol">↗</span>
+                </header>
+                <div class="panel-body">
+                    <div class="panel-intro">Orientações práticas para o ambiente.</div>
+                    @foreach (var action in ResponseItems("guidance", "actions"))
+                    {
+                        <article class="content-item action-item">
+                            <span class="action-number">@ActionNumber(action)</span>
+                            <div>
+                                <h3>@Display(Text(action, "title"), "Recomendação")</h3>
+                                <p>@Display(Text(action, "description"), "Detalhes não informados.")</p>
+                            </div>
+                        </article>
+                    }
+                    @if (!ResponseItems("guidance", "actions").Any())
+                    {
+                        <p class="empty-content">Não há recomendações disponíveis para esta leitura.</p>
                     }
                 </div>
-                <div class="card-disclaimer">@Display(ResponseText("followUp"), "Acompanhamento não informado.")</div>
-            </article>
+            </section>
 
-            <article class="card impact-card" id="impactos">
-                <div class="card-topline"><span class="section-kicker">IMPACTOS</span><span class="impact-icon">✳</span></div>
-                <h3>Impactos considerados</h3>
-                <p>@Display(ResponseText("impacts", "description"), Display(ResponseText("impacts"), "A Public Response não forneceu descrição dos impactos."))</p>
-                <div class="impact-note"><span>✳</span><span>Conteúdo apresentado conforme a Public Response do CORE QAI.</span></div>
-            </article>
-        </section>
+            <section class="experience-panel panel-foundation @(ActivePage == 4 ? "active" : "")">
+                <header class="panel-header">
+                    <span class="panel-index">05</span>
+                    <div><h2>FUNDAMENTO</h2><p>O que sustenta a interpretação</p></div>
+                    <span class="panel-symbol">◎</span>
+                </header>
+                <div class="panel-body">
 
-        <section class="foundation-strip" id="fundamento">
-            <div class="foundation-mark">◎</div>
-            <div>
-                <span class="section-kicker">FUNDAMENTO</span>
-                <strong>Evidências, hipóteses e referências</strong>
-                <p>@Display(ResponseText("evidence"), "Evidências não informadas.")</p>
-                <p>@Display(ResponseText("hypotheses"), "Hipóteses não informadas.")</p>
-                <p>@Display(ResponseText("references"), "Referências não informadas.")</p>
-            </div>
-            <span class="foundation-arrow">↗</span>
-        </section>
 
-        <footer class="page-footer"><span>MIQAI · INTELIGÊNCIA AMBIENTAL</span><span>DISPOSITIVO @SelectedDevice.DeviceId · @SelectedDevice.Domain</span></footer>
+
+                    <div class="foundation-group">
+                        <h3>Referências utilizadas</h3>
+                        @foreach (var item in ResponseItems("foundation", "references"))
+                        {
+                            <article class="reference-item">
+                                <strong>@Display(Text(item, "title"), Display(Text(item, "name"), "Referência"))</strong>
+                            </article>
+                        }
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="experience-footer">
+            <span>MIQAI · INTELIGÊNCIA AMBIENTAL</span>
+            <span>Informações baseadas nas medições disponíveis deste dispositivo.</span>
+        </footer>
     }
     else if (SelectedDevice is not null)
     {
-        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span><strong>Nenhuma leitura encontrada.</strong> Não há telemetria disponível para este dispositivo.</span></div>
+        <div class="experience-message"><span>ⓘ</span> Nenhuma leitura encontrada para este dispositivo.</div>
     }
     else
     {
-        <div class="demo-notice"><span class="notice-icon">ⓘ</span><span>Nenhum dispositivo foi autorizado para exibição pública.</span></div>
+        <div class="experience-message"><span>ⓘ</span> Nenhum dispositivo autorizado para exibição.</div>
     }
 </div>
 
 @code {
+    private static readonly string[] PageNames = ["Agora", "Cenário", "Impactos", "Ação", "Fundamento"];
+    private int ActivePage;
     private IReadOnlyList<MiqaiDashboard.Services.DashboardDevice> Devices = [];
     private MiqaiDashboard.Services.DashboardDevice? SelectedDevice;
     private MiqaiDashboard.Services.DashboardReading? CurrentReading;
     private string SelectedDeviceId = "";
     private bool IsLoading = true;
     private string? ErrorMessage;
+    private string? RefreshErrorMessage;
+    private DateTimeOffset? LastSuccessfulRefresh;
+    private int _selectionVersion;
+    private CancellationTokenSource? _refreshCancellation;
+    private Task? _refreshLoopTask;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadDevicesAsync();
+        _refreshCancellation = new CancellationTokenSource();
+        _refreshLoopTask = RefreshLoopAsync(_refreshCancellation.Token);
     }
 
     private async Task LoadDevicesAsync()
@@ -181,79 +267,275 @@
     private async Task OnDeviceChanged(ChangeEventArgs args)
     {
         SelectedDeviceId = args.Value?.ToString() ?? "";
+        ActivePage = 0;
         await LoadSelectedDeviceAsync();
     }
 
     private async Task LoadSelectedDeviceAsync()
     {
+        var selectionVersion = ++_selectionVersion;
         CurrentReading = null;
+        LastSuccessfulRefresh = null;
+        RefreshErrorMessage = null;
         SelectedDevice = Devices.FirstOrDefault(d => d.DeviceId.ToString(CultureInfo.InvariantCulture) == SelectedDeviceId);
-        if (SelectedDevice is null) return;
 
+        if (SelectedDevice is null)
+        {
+            IsLoading = false;
+            return;
+        }
+
+        var deviceId = SelectedDevice.DeviceId;
         IsLoading = true;
         ErrorMessage = null;
         try
         {
-            CurrentReading = await DashboardService.GetLatestReadingAsync(SelectedDevice.DeviceId, CancellationToken.None);
+            var reading = await DashboardService.GetLatestReadingAsync(deviceId, CancellationToken.None);
+            if (selectionVersion != _selectionVersion || SelectedDevice?.DeviceId != deviceId)
+                return;
+
+            CurrentReading = reading;
+            LastSuccessfulRefresh = DateTimeOffset.Now;
         }
-        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or JsonException or KeyNotFoundException)
+        catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or JsonException or KeyNotFoundException or TaskCanceledException)
         {
-            ErrorMessage = "Não foi possível carregar a leitura deste dispositivo.";
+            if (selectionVersion == _selectionVersion && SelectedDevice?.DeviceId == deviceId)
+                ErrorMessage = "Não foi possível carregar a leitura deste dispositivo.";
         }
         finally
         {
-            IsLoading = false;
+            if (selectionVersion == _selectionVersion)
+                IsLoading = false;
         }
     }
 
-    private RenderFragment Metric(string label, double? value, string unit) => builder =>
+    private async Task RefreshLoopAsync(CancellationToken cancellationToken)
     {
-        builder.OpenElement(0, "article");
-        builder.AddAttribute(1, "class", "metric-card");
-        builder.OpenElement(2, "div");
-        builder.AddAttribute(3, "class", "metric-head");
-        builder.OpenElement(4, "span");
-        builder.AddAttribute(5, "class", "metric-name");
-        builder.AddContent(6, label);
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.OpenElement(7, "div");
-        builder.AddAttribute(8, "class", "metric-value");
-        builder.AddContent(9, value.HasValue ? value.Value.ToString("0.##", CultureInfo.GetCultureInfo("pt-BR")) : "—");
-        builder.OpenElement(10, "span");
-        builder.AddContent(11, value.HasValue ? unit : "indisponível");
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.CloseElement();
-    };
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(60));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                var deviceId = SelectedDevice?.DeviceId;
+                var selectionVersion = _selectionVersion;
+                if (deviceId is null) continue;
+                try
+                {
+                    var reading = await DashboardService.GetLatestReadingAsync(deviceId.Value, cancellationToken);
+                    await InvokeAsync(() =>
+                    {
+                        if (selectionVersion != _selectionVersion || SelectedDevice?.DeviceId != deviceId.Value)
+                            return;
+                        if (reading is not null)
+                            CurrentReading = reading;
+                        LastSuccessfulRefresh = DateTimeOffset.Now;
+                        RefreshErrorMessage = null;
+                        StateHasChanged();
+                    });
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or HttpRequestException or JsonException or KeyNotFoundException or TaskCanceledException)
+                {
+                    await InvokeAsync(() =>
+                    {
+                        if (selectionVersion != _selectionVersion || SelectedDevice?.DeviceId != deviceId.Value)
+                            return;
+                        RefreshErrorMessage = "Falha temporária ao consultar a leitura mais recente.";
+                        StateHasChanged();
+                    });
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Encerramento normal do ciclo quando o componente é descartado.
+        }
+    }
 
-    private string? ResponseText(params string[] path)
+    public async ValueTask DisposeAsync()
     {
-        if (CurrentReading?.PublicResponse is not JsonElement root || root.ValueKind != JsonValueKind.Object) return null;
-        var current = root;
+        if (_refreshCancellation is null) return;
+        await _refreshCancellation.CancelAsync();
+        if (_refreshLoopTask is not null)
+        {
+            try { await _refreshLoopTask; }
+            catch (OperationCanceledException) { }
+        }
+        _refreshCancellation.Dispose();
+    }
+
+    private JsonElement? ResponseRoot =>
+        CurrentReading?.PublicResponse is JsonElement root && root.ValueKind == JsonValueKind.Object
+            ? root : null;
+
+    private JsonElement? AtPath(params string[] path)
+    {
+        var current = ResponseRoot;
         foreach (var part in path)
         {
-            if (current.ValueKind != JsonValueKind.Object || !current.TryGetProperty(part, out current)) return null;
+            if (current is not JsonElement element ||
+                element.ValueKind != JsonValueKind.Object ||
+                !element.TryGetProperty(part, out var next))
+                return null;
+            current = next;
         }
-        return Flatten(current);
+        return current;
     }
 
-    private IEnumerable<string> ResponseArray(string property)
+    private IEnumerable<JsonElement> ResponseItems(params string[] path)
     {
-        if (CurrentReading?.PublicResponse is not JsonElement root || root.ValueKind != JsonValueKind.Object ||
-            !root.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.Array) return [];
-        return value.EnumerateArray().Select(Flatten).Where(x => !string.IsNullOrWhiteSpace(x));
+        var value = AtPath(path);
+        return value is JsonElement element && element.ValueKind == JsonValueKind.Array
+            ? element.EnumerateArray().ToArray()
+            : [];
     }
 
-    private static string? Flatten(JsonElement value) => value.ValueKind switch
+
+    private IEnumerable<(string Key, JsonElement Value)> ResponseObjectProperties(params string[] path)
     {
-        JsonValueKind.String => value.GetString(),
-        JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => value.ToString(),
-        JsonValueKind.Array => string.Join(" · ", value.EnumerateArray().Select(Flatten).Where(x => !string.IsNullOrWhiteSpace(x))),
-        JsonValueKind.Object => string.Join(" · ", value.EnumerateObject().Select(p => $"{p.Name}: {Flatten(p.Value)}")),
-        _ => null
+        var value = AtPath(path);
+        return value is JsonElement element && element.ValueKind == JsonValueKind.Object
+            ? element.EnumerateObject().Select(property => (property.Name, property.Value)).ToArray()
+            : [];
+    }
+
+    private static string MetricObjectLabel(string key) => key switch
+    {
+        "dewPoint" => "Ponto de orvalho calculado",
+        "airQuality" => "Qualidade do ar",
+        "co2Analysis" => "Análise de CO₂",
+        "thermalComfort" => "Conforto térmico",
+        "particulateLoad" => "Carga de partículas",
+        "particleIndicators" => "Indicadores de partículas",
+        _ => key
     };
 
-    private static string Display(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value;
-    private static string FormatDate(DateTimeOffset? value) => value?.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.GetCultureInfo("pt-BR")) ?? "Não informado";
+    private static string MetricObjectDescription(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.String) return value.GetString() ?? "";
+        if (value.ValueKind != JsonValueKind.Object) return value.ToString();
+        foreach (var field in new[] { "description", "note", "interpretation", "message", "details", "value" })
+        {
+            var text = Text(value, field);
+            if (!string.IsNullOrWhiteSpace(text)) return text;
+        }
+        return "Informação complementar disponível nos dados desta leitura.";
+    }
+
+    private string? GetText(params string[] path)
+    {
+        var value = AtPath(path);
+        return value is JsonElement element ? ScalarText(element) : null;
+    }
+
+    private static string? Text(JsonElement item, string property) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty(property, out var value)
+            ? ScalarText(value) : null;
+
+    private static string? ScalarText(JsonElement value) =>
+        value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString(),
+            JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => value.ToString(),
+            _ => null
+        };
+
+    private string? FirstItemText(string parent, string collection, string property) =>
+        ResponseItems(parent, collection).Select(x => Text(x, property))
+            .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+
+    private JsonElement? FindReading(string parameter) =>
+        ResponseItems("current", "readings")
+            .Where(x => string.Equals(Text(x, "parameter"), parameter, StringComparison.OrdinalIgnoreCase))
+            .Select(x => (JsonElement?)x)
+            .FirstOrDefault();
+
+    private static string FormatValue(JsonElement item)
+    {
+        if (!item.TryGetProperty("value", out var value) || value.ValueKind != JsonValueKind.Number)
+            return "—";
+        return value.GetDouble().ToString("0.##", CultureInfo.GetCultureInfo("pt-BR"));
+    }
+
+    private static string MetricLabel(string parameter) => parameter.ToLowerInvariant() switch
+    {
+        "temperature" => "Temperatura",
+        "humidity" => "Umidade",
+        "co2" => "CO₂",
+        "co" => "Monóxido de carbono",
+        "pm1_0" or "pm1.0" => "Partículas PM1.0",
+        "pm25" or "pm2_5" or "pm2.5" => "Partículas PM2.5",
+        "pm4_0" or "pm4.0" => "Partículas PM4.0",
+        "pm10" => "Partículas PM10",
+        "vocindex" or "voc_index" => "Compostos orgânicos (VOC)",
+        "noxindex" or "nox_index" => "Índice NOx",
+        "nc0_5" => "Partículas 0,5 µm",
+        "nc1_0" => "Partículas 1,0 µm",
+        "nc2_5" => "Partículas 2,5 µm",
+        "nc4_0" => "Partículas 4,0 µm",
+        "nc10_0" => "Partículas 10 µm",
+        "typicalSize" or "typical_size" => "Tamanho típico",
+        _ => parameter
+    };
+
+    private static string AssessmentLabel(JsonElement item)
+    {
+        var assessment = Text(item, "assessment");
+        var state = Text(item, "state");
+        if (string.Equals(state, "NOT_CONFIGURED", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(state, "MISSING", StringComparison.OrdinalIgnoreCase))
+            return "Não configurado";
+        return assessment switch
+        {
+            "ABOVE_REFERENCE" => "Acima da referência",
+            "BELOW_REFERENCE" => "Abaixo da referência",
+            "VERY_BELOW_REFERENCE" => "Muito abaixo da referência",
+            "WITHIN_INTERNAL_OPERATIONAL_RANGE" => "Na faixa operacional MIQAI",
+            "WITHIN_REFERENCE" => "Dentro da referência",
+            _ => "Medição descritiva"
+        };
+    }
+
+    private static string AssessmentClass(string? assessment) => assessment switch
+    {
+        "ABOVE_REFERENCE" => "assessment-attention",
+        "BELOW_REFERENCE" => "assessment-attention",
+        "VERY_BELOW_REFERENCE" => "assessment-info",
+        "WITHIN_INTERNAL_OPERATIONAL_RANGE" => "assessment-neutral",
+        "WITHIN_REFERENCE" => "assessment-ok",
+        _ => "assessment-unknown"
+    };
+
+    private static string AssessmentClassForItem(JsonElement item) =>
+        AssessmentClass(Text(item, "assessment"));
+
+    private static string ImpactStatus(string? status) =>
+        string.Equals(status, "POSSIBLE", StringComparison.OrdinalIgnoreCase)
+            ? "POSSIBILIDADE" : "INFORMAÇÃO";
+
+    private static string ActionNumber(JsonElement item) =>
+        Text(item, "priority") ?? "AÇÃO";
+
+    private static string ReferenceStatus(string? status) => status switch
+    {
+        "APPROVED_SCIENTIFIC_CONTEXT_ONLY" => "Contexto científico",
+        "APPROVED_TECHNICAL_DOCUMENTATION_ONLY" => "Documentação técnica",
+        "APPROVED_INTERNAL_OPERATIONAL_CONTEXT_ONLY" => "Referência operacional interna",
+        "NOT_APPROVED_AS_RUNTIME_REGULATORY_CRITERION" => "Não validada como critério regulatório",
+        _ => "Status de validação não informado"
+    };
+
+    private static string Display(string? value, string fallback) =>
+        string.IsNullOrWhiteSpace(value) ? fallback : value;
+
+    private static readonly TimeZoneInfo BrasiliaTimeZone =
+        TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
+
+    private static string FormatDate(DateTimeOffset? value) =>
+        value is null ? "Não informado" :
+        TimeZoneInfo.ConvertTime(value.Value, BrasiliaTimeZone)
+            .ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.GetCultureInfo("pt-BR"));
 }
